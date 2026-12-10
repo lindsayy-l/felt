@@ -1,7 +1,7 @@
 /**
  * src/studio/collection.js
- * Saves and lists shapes in localStorage under key "felt.collection".
- * Section 9 of SPEC.md — Part B builds this out.
+ * Saves, lists, and removes shapes in localStorage under key "felt.collection".
+ * Section 9 of SPEC.md — Part B.
  */
 
 const KEY = 'felt.collection';
@@ -14,11 +14,23 @@ export function save(shape) {
   localStorage.setItem(KEY, JSON.stringify(all));
 }
 
-/** @returns {object[]} sorted newest first */
+/** @returns {object[]} sorted newest first by date */
 export function list() {
   try {
-    return JSON.parse(localStorage.getItem(KEY) || '[]');
+    const items = JSON.parse(localStorage.getItem(KEY) || '[]');
+    // Sort newest first by date string (YYYY-MM-DD sorts correctly lexicographically)
+    return items.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
   } catch {
     return [];
   }
+}
+
+/**
+ * Remove a shape from the collection by id.
+ * @param {string} id
+ */
+export function remove(id) {
+  const all = list();
+  const filtered = all.filter((s) => s.id !== id);
+  localStorage.setItem(KEY, JSON.stringify(filtered));
 }
