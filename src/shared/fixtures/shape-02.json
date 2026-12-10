@@ -1,0 +1,20 @@
+{
+  "id": "f_20261209_cd34",
+  "date": "2026-12-09",
+  "seed": 71042,
+  "metaphor": "a thorn pressed under skin",
+  "traits": {
+    "spikes":    { "value": 0.85, "source": { "inputId": "in2", "quote": "it keeps catching on everything" }, "edits": [] },
+    "weight":    { "value": 0.3,  "source": null, "edits": [] },
+    "hollow":    { "value": 0.2,  "source": null, "edits": [] },
+    "crack":     { "value": 0.5,  "source": { "inputId": "in3", "quote": "the moment they said it" }, "edits": ["make it sharper"] },
+    "lean":      { "value": 0.6,  "source": { "inputId": "in1", "quote": "off-balance" }, "edits": [] },
+    "roughness": { "value": 0.7,  "source": { "inputId": "in4", "quote": "rough patch" }, "edits": [] }
+  },
+  "inputs": [
+    { "id": "in1", "type": "answer", "prompt": "If it had a posture, what would it be?", "text": "slumped, off-balance" },
+    { "id": "in2", "type": "text",   "prompt": null,                                      "text": "I keep replaying it — it keeps catching on everything I do" },
+    { "id": "in3", "type": "answer", "prompt": "Was there a single moment?",              "text": "yes, the moment they said it out loud" },
+    { "id": "in4", "type": "pick",   "prompt": null,                                      "text": "rough patch", "tileId": "rough-patch" }
+  ]
+}

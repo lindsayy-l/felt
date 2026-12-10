@@ -1,0 +1,7 @@
+[
+  { "id": "in1", "type": "answer", "prompt": "If it were an object, what would it be?", "text": "a door that's slightly open but won't open any further" },
+  { "id": "in2", "type": "answer", "prompt": "Is it still going or is it finished?", "text": "finished. The job is gone. That chapter closed." },
+  { "id": "in3", "type": "voice",  "prompt": null, "text": "I know it's just a job and I know I'll get another one but I keep thinking about all the work I put in and how it just ended" },
+  { "id": "in4", "type": "pick",   "prompt": null, "text": "frayed rope", "tileId": "frayed-rope" },
+  { "id": "in5", "type": "pick",   "prompt": null, "text": "leaning fence", "tileId": "leaning-fence" }
+]
