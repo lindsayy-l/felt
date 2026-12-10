@@ -89,10 +89,16 @@ export function createViewer(container, shape) {
   const shadowMat = new THREE.ShadowMaterial({ opacity: shadow.opacity });
   const ground = new THREE.Mesh(groundGeo, shadowMat);
   ground.rotation.x = -Math.PI / 2;
-  ground.position.y = -1.1;
   ground.receiveShadow = true;
   ground.scale.setScalar(shadow.scale);
   scene.add(ground);
+
+  // Position ground at the bottom of the mesh
+  function updateGroundY() {
+    const box = new THREE.Box3().setFromObject(mesh);
+    ground.position.y = box.min.y;
+  }
+  updateGroundY();
 
   // --- Size to container ---
   function resize() {
@@ -119,21 +125,33 @@ export function createViewer(container, shape) {
 
   /**
    * Rebuild the geometry for new trait values.
+   * Closes any open why-card highlight to avoid vertexColors mismatch.
    * @param {object} traits
    * @param {number} [seed]
    */
   function update(traits, seed) {
     const useSeed = seed !== undefined ? seed : shape.seed;
+
+    // Clear vertex-color highlight before swapping geometry (#8)
+    if (mesh.material.vertexColors) {
+      mesh.geometry.deleteAttribute('color');
+      mesh.material.vertexColors = false;
+      mesh.material.needsUpdate = true;
+    }
+
     const newGeo = buildGeometry(traits, useSeed);
     mesh.geometry.dispose();
     mesh.geometry = newGeo;
     currentGeo = newGeo;
 
-    // Update shadow
+    // Update shadow opacity/scale
     const wv = extractValue(traits.weight);
     const s = weightShadow(wv);
     shadowMat.opacity = s.opacity;
     ground.scale.setScalar(s.scale);
+
+    // Reposition ground at new bounding box bottom
+    updateGroundY();
   }
 
   function dispose() {

@@ -32,7 +32,6 @@ function makeNoise3D(seed) {
   const rng = mulberry32(seed);
   const SIZE = 64;
   const perm = new Uint8Array(SIZE * SIZE * SIZE);
-  // Fill with random values
   for (let i = 0; i < perm.length; i++) perm[i] = (rng() * 256) | 0;
 
   function fade(t) { return t * t * t * (t * (t * 6 - 15) + 10); }
@@ -61,7 +60,6 @@ function makeNoise3D(seed) {
 // Helpers
 // ---------------------------------------------------------------------------
 function seededDirection(rng) {
-  // Uniform sphere sampling
   const theta = rng() * Math.PI * 2;
   const phi = Math.acos(2 * rng() - 1);
   return new THREE.Vector3(
@@ -84,63 +82,55 @@ function extractValue(v) {
 // Positive = outward, negative = inward.
 // ---------------------------------------------------------------------------
 
-function applySpikes(pos, traitVal, rng, noise) {
+/** Narrow pointed spikes: pow(dot, 60) profile */
+function spikeDisplacement(normalDir, spikeCentres, traitVal) {
   if (traitVal <= 0) return 0;
-  const count = 3 + Math.round(9 * traitVal);
-  let totalDisp = 0;
-  for (let i = 0; i < count; i++) {
-    const centre = seededDirection(rng);
-    const dot = pos.dot(centre); // -1 to 1
-    const t = (dot + 1) * 0.5; // 0 to 1
-    // Sharp falloff: only the top ~20% of dot product
-    const influence = Math.max(0, (t - 0.8) / 0.2);
-    const sharpness = influence * influence * influence; // very sharp
-    totalDisp += sharpness * traitVal * 0.6;
+  let total = 0;
+  for (let i = 0; i < spikeCentres.length; i++) {
+    const d = normalDir.dot(spikeCentres[i]);
+    if (d <= 0) continue;
+    // pow(d, 60) → near-zero everywhere except close to the spike tip
+    const influence = Math.pow(d, 60);
+    total += influence * traitVal * 0.6;
   }
-  return totalDisp;
+  return total;
 }
 
-function applyWeight(pos, traitVal) {
-  // Weight: scale up to 1.35x, squash vertically to 0.7x, flatten bottom
-  // Applied to XYZ directly (not displacement along normal), but we
-  // compute the effective displacement for the region attribution.
-  // The actual transformation is applied to the vertex directly.
-  return 0; // handled separately in buildGeometry
-}
-
-function applyHollow(pos, traitVal, hollowDir) {
+/** Localized Gaussian hollow dent; zero beyond ~1.2 rad */
+function hollowDisplacement(normalDir, traitVal, hollowDir) {
   if (traitVal <= 0) return 0;
-  // Bell-shaped inward dent: strongest at the direction, falls off
-  const dot = pos.dot(hollowDir); // -1 to 1
-  const t = (dot + 1) * 0.5; // 0 to 1
-  // Bell shape: peaks at t=1 (the direction)
-  const bell = t * t * t * t; // very concentrated at the direction
-  return -bell * traitVal * 0.45;
+  const dot = normalDir.dot(hollowDir);
+  // angle from hollowDir
+  const angle = Math.acos(Math.max(-1, Math.min(1, dot)));
+  if (angle > 1.2) return 0;
+  const sigma = 0.4; // angular sigma ~0.4 rad
+  const gaussian = Math.exp(-(angle * angle) / (2 * sigma * sigma));
+  return -gaussian * traitVal * 0.45;
 }
 
-function applyCrack(pos, traitVal, crackNormal, noise) {
+/**
+ * Crack groove: plane distance with low-frequency noise offset on the plane
+ * so the groove line wobbles rather than staying a perfect great circle.
+ */
+function crackDisplacement(normalDir, traitVal, crackNormal, noise) {
   if (traitVal <= 0) return 0;
-  // Plane through origin with crackNormal
-  const dist = Math.abs(pos.dot(crackNormal));
-  // Noise-wobble the groove width
-  const nv = noise(pos.x * 3, pos.y * 3, pos.z * 3);
-  const width = 0.05 + nv * 0.08;
+  // Offset the plane distance with low-freq noise to make the line wobble
+  const nv = noise(normalDir.x * 1.5, normalDir.y * 1.5, normalDir.z * 1.5);
+  const wobble = (nv - 0.5) * 0.15; // ±0.075 offset
+  const dist = Math.abs(normalDir.dot(crackNormal) + wobble);
+  const width = 0.08;
   if (dist > width) return 0;
   const t = 1 - dist / width;
   return -t * t * traitVal * 0.3;
 }
 
-function applyLean(pos, traitVal, leanDir) {
-  // Lean: shift the top sideways in a seeded direction and scale one side
-  // Returns displacement along the lean direction (applied separately)
-  return 0; // handled separately in buildGeometry
-}
-
-function applyRoughness(pos, traitVal, noise) {
+/** Roughness: two octaves for a gritty look */
+function roughnessDisplacement(origPos, traitVal, noise) {
   if (traitVal <= 0) return 0;
-  // High-frequency noise along the normal
-  const nv = noise(pos.x * 8 + 100, pos.y * 8 + 200, pos.z * 8 + 300);
-  return (nv - 0.5) * 2 * traitVal * 0.12;
+  const nv1 = noise(origPos.x * 8 + 100, origPos.y * 8 + 200, origPos.z * 8 + 300);
+  // Second higher-frequency octave
+  const nv2 = noise(origPos.x * 24 + 400, origPos.y * 24 + 500, origPos.z * 24 + 600);
+  return ((nv1 - 0.5) * 2 * 0.75 + (nv2 - 0.5) * 2 * 0.25) * traitVal * 0.12;
 }
 
 // ---------------------------------------------------------------------------
@@ -161,10 +151,9 @@ export function buildGeometry(traits, seed) {
     tv[name] = extractValue(traits[name]);
   }
 
-  // --- Base geometry ---
-  let geo = new THREE.IcosahedronGeometry(1, 48);
+  // --- Base geometry (detail 32 for ≤40 ms build time, still watertight) ---
+  let geo = new THREE.IcosahedronGeometry(1, 32);
 
-  // Delete normal and uv attributes before mergeVertices to prevent UV-seam splits
   geo.deleteAttribute('normal');
   geo.deleteAttribute('uv');
 
@@ -173,17 +162,14 @@ export function buildGeometry(traits, seed) {
   const posAttr = geo.getAttribute('position');
   const count = posAttr.count;
 
-  // Clone original positions (we need them for displacement functions)
+  // Clone original positions
   const origPos = new Float32Array(posAttr.array.length);
   origPos.set(posAttr.array);
 
   // --- Seeded per-shape RNG ---
-  const rng = mulberry32(seed);
   const noise = makeNoise3D(seed ^ 0xdeadbeef);
 
-  // Pre-compute seeded parameters for traits that need them
-  // Spikes: spike centres generated during displacement per vertex
-  // We need to pre-generate them so they're consistent
+  // Pre-compute seeded parameters
   const spikeCount = 3 + Math.round(9 * tv.spikes);
   const spikeCentres = [];
   const rngSpikes = mulberry32(seed ^ 0x12345678);
@@ -191,98 +177,60 @@ export function buildGeometry(traits, seed) {
     spikeCentres.push(seededDirection(rngSpikes));
   }
 
-  // Hollow direction
   const rngHollow = mulberry32(seed ^ 0xabcdef01);
   const hollowDir = seededDirection(rngHollow);
 
-  // Crack normal
   const rngCrack = mulberry32(seed ^ 0x11223344);
   const crackNormal = seededDirection(rngCrack);
 
-  // Lean direction
+  // Lean: project onto horizontal plane so it only tips the shape, not stretches it vertically
   const rngLean = mulberry32(seed ^ 0x55667788);
-  const leanDir = seededDirection(rngLean);
-  // Also pick a "right" direction perpendicular to leanDir
-  const leanRight = new THREE.Vector3(1, 0, 0);
-  if (Math.abs(leanDir.dot(leanRight)) > 0.9) leanRight.set(0, 1, 0);
-  leanRight.crossVectors(leanDir, leanRight).normalize();
+  const rawLeanDir = seededDirection(rngLean);
+  const leanDir = new THREE.Vector3(rawLeanDir.x, 0, rawLeanDir.z).normalize();
+  // If leanDir is degenerate (rawLean was near vertical), pick a fixed horizontal
+  if (leanDir.length() < 0.1) leanDir.set(1, 0, 0);
 
-  // Roughness noise uses a different octave
   const noiseRough = makeNoise3D(seed ^ 0x99aabbcc);
 
-  // --- Per-vertex displacement ---
-  const regionArr = new Float32Array(count);
+  // --- Scratch vectors (reused per vertex, no allocations in loop) ---
   const pos = new THREE.Vector3();
+  const normalDir = new THREE.Vector3();
   const origVec = new THREE.Vector3();
+
+  // --- Region attribution array ---
+  const regionArr = new Float32Array(count);
+
+  // Weight: scale + squash pre-computed constants
+  const scaleFactor = 1 + tv.weight * 0.35;
+  const squashY = 1 - tv.weight * 0.3;
+  // Flat base depth: how much to lift the bottom
+  const flatDepth = tv.weight * 0.4;
 
   for (let i = 0; i < count; i++) {
     pos.fromArray(origPos, i * 3);
     origVec.copy(pos);
-    const r = origVec.length();
-    const normalDir = origVec.clone().normalize();
+    normalDir.copy(pos).normalize(); // unit normal on unit sphere
 
-    // Track displacement per trait
-    const displacements = new Float32Array(6); // indices match TRAITS
+    // ---- Displacement per local trait (not weight) ----
 
-    // 0: spikes
-    if (tv.spikes > 0) {
-      let spikeDisp = 0;
-      for (const centre of spikeCentres) {
-        const dot = normalDir.dot(centre);
-        const t = (dot + 1) * 0.5;
-        const influence = Math.max(0, (t - 0.8) / 0.2);
-        spikeDisp += influence * influence * influence * tv.spikes * 0.6;
-      }
-      displacements[0] = spikeDisp;
-    }
+    // 0: spikes — narrow pow(dot,60) profile
+    const dSpike = tv.spikes > 0 ? spikeDisplacement(normalDir, spikeCentres, tv.spikes) : 0;
 
-    // 1: weight — scale + squash + flatten bottom (applied to XYZ directly)
-    // We store magnitude of weight displacement for region attribution
-    if (tv.weight > 0) {
-      // Scale up
-      const scaleFactor = 1 + tv.weight * 0.35;
-      // Squash vertically
-      const squashY = 1 - tv.weight * 0.3;
-      // Flatten bottom: if y < 0, push it up
-      const flattenedY = pos.y < 0 ? pos.y * (1 - tv.weight * 0.4) : pos.y;
-      const weightedPos = new THREE.Vector3(
-        pos.x * scaleFactor,
-        flattenedY * squashY * scaleFactor,
-        pos.z * scaleFactor
-      );
-      displacements[1] = weightedPos.distanceTo(pos);
-    }
+    // 2: hollow — localized Gaussian dent
+    const dHollow = tv.hollow > 0 ? hollowDisplacement(normalDir, tv.hollow, hollowDir) : 0;
 
-    // 2: hollow
-    if (tv.hollow > 0) {
-      const hollowDisp = applyHollow(normalDir, tv.hollow, hollowDir);
-      displacements[2] = Math.abs(hollowDisp);
-    }
+    // 3: crack — wobbling groove
+    const dCrack = tv.crack > 0 ? crackDisplacement(normalDir, tv.crack, crackNormal, noise) : 0;
 
-    // 3: crack
-    if (tv.crack > 0) {
-      const crackDisp = applyCrack(normalDir, tv.crack, crackNormal, noise);
-      displacements[3] = Math.abs(crackDisp);
-    }
+    // 4: lean — horizontal tilt only
+    const dLean = tv.lean > 0 ? (origVec.y + 1) * 0.5 * tv.lean * 0.3 : 0;
 
-    // 4: lean
-    if (tv.lean > 0) {
-      const heightFactor = (pos.y + 1) * 0.5; // 0 at bottom, 1 at top
-      const leanAmt = heightFactor * tv.lean * 0.3;
-      displacements[4] = Math.abs(leanAmt);
-    }
+    // 5: roughness — two octave noise
+    const dRough = tv.roughness > 0 ? roughnessDisplacement(origVec, tv.roughness, noiseRough) : 0;
 
-    // 5: roughness
-    if (tv.roughness > 0) {
-      const roughDisp = applyRoughness(pos, tv.roughness, noiseRough);
-      displacements[5] = Math.abs(roughDisp);
-    }
+    // ---- Apply displacements ----
 
-    // --- Apply all displacements ---
-
-    // Weight: scale + squash + flatten
-    const scaleFactor = 1 + tv.weight * 0.35;
-    const squashY = 1 - tv.weight * 0.3;
+    // Weight: global scale + squash
     pos.x *= scaleFactor;
     pos.z *= scaleFactor;
     if (pos.y < 0) {
@@ -291,56 +239,104 @@ export function buildGeometry(traits, seed) {
       pos.y *= squashY * scaleFactor;
     }
 
-    // Spikes: push outward along normal
-    pos.addScaledVector(normalDir, displacements[0]);
+    // Spikes: push outward
+    pos.x += normalDir.x * dSpike;
+    pos.y += normalDir.y * dSpike;
+    pos.z += normalDir.z * dSpike;
 
     // Hollow: push inward along normal
-    pos.addScaledVector(normalDir, applyHollow(normalDir, tv.hollow, hollowDir));
+    pos.x += normalDir.x * dHollow;
+    pos.y += normalDir.y * dHollow;
+    pos.z += normalDir.z * dHollow;
 
     // Crack: push inward along normal
-    pos.addScaledVector(normalDir, applyCrack(normalDir, tv.crack, crackNormal, noise));
+    pos.x += normalDir.x * dCrack;
+    pos.y += normalDir.y * dCrack;
+    pos.z += normalDir.z * dCrack;
 
-    // Lean: shift top sideways + scale one side
+    // Lean: shift top in horizontal direction
     if (tv.lean > 0) {
-      const heightFactor = (origVec.y + 1) * 0.5;
-      pos.addScaledVector(leanDir, heightFactor * tv.lean * 0.3);
-      // Scale one side differently
-      const sideDot = normalDir.dot(leanRight);
-      const sideScale = 1 + sideDot * tv.lean * 0.2;
-      pos.x *= sideScale;
-      pos.z *= sideScale;
+      pos.x += leanDir.x * dLean;
+      pos.z += leanDir.z * dLean;
     }
 
     // Roughness: displacement along original normal
-    pos.addScaledVector(normalDir, applyRoughness(origVec, tv.roughness, noiseRough));
+    pos.x += normalDir.x * dRough;
+    pos.y += normalDir.y * dRough;
+    pos.z += normalDir.z * dRough;
 
-    // --- Clamp to at least 0.35 of base radius ---
-    const dist = pos.length();
-    if (dist < 0.35) {
-      pos.normalize().multiplyScalar(0.35);
+    // Weight flat base: clamp y to minY + flatDepth
+    // We determine this per-vertex: for vertices in the bottom band,
+    // apply a flat floor. We track which are clamped for the region.
+    let isClamped = false;
+    if (tv.weight > 0) {
+      // After all transforms, the natural minimum y for a unit sphere scaled by weight is roughly:
+      // -(1 * squashY * scaleFactor * (1 - weight*0.4))
+      // We use a threshold: the bottom flatDepth fraction of the shape's height
+      const weightedMinY = -squashY * scaleFactor * (1 - tv.weight * 0.4);
+      const flatFloor = weightedMinY + flatDepth * squashY * scaleFactor;
+      if (pos.y < flatFloor) {
+        pos.y = flatFloor;
+        isClamped = true;
+      }
+    }
+
+    // --- Clamp to at least 0.35 of base radius (use 0.3501 to avoid FP rounding below 0.35) ---
+    const dist = Math.sqrt(pos.x * pos.x + pos.y * pos.y + pos.z * pos.z);
+    if (dist < 0.3501) {
+      const inv = 0.3501 / dist;
+      pos.x *= inv;
+      pos.y *= inv;
+      pos.z *= inv;
     }
 
     posAttr.setXYZ(i, pos.x, pos.y, pos.z);
 
-    // --- Region attribution ---
-    // Find the trait that displaced this vertex the most
-    let maxDisp = 0.02; // threshold
-    let region = 6; // body
-    for (let t = 0; t < 6; t++) {
-      if (displacements[t] > maxDisp) {
-        maxDisp = displacements[t];
-        region = t;
+    // ---- Region attribution ----
+    // Weight region: only vertices clamped to the flat base.
+    // Lean region: only the top 25% of the shape (lean tilts the top).
+    // Crack priority inside its groove.
+    // Roughness: only where no stronger local trait wins.
+    // Weight/lean contribute 0 to general competition (whole-shape transforms).
+
+    let region = 6; // body default
+
+    if (isClamped) {
+      // Bottom flat band → weight region
+      region = 1; // TRAITS index 1 = 'weight'
+    } else {
+      // Crack priority inside groove
+      const crackAbs = Math.abs(dCrack);
+      if (crackAbs > 0 && tv.crack > 0.1) {
+        region = 3; // crack
+      } else {
+        const spikeAbs = Math.abs(dSpike);
+        const hollowAbs = Math.abs(dHollow);
+        const roughAbs = Math.abs(dRough);
+
+        // Lean only applies to the top quarter (origVec.y > 0.5 on unit sphere)
+        const leanAbs = (tv.lean > 0 && origVec.y > 0.5) ? dLean : 0;
+
+        const threshold = 0.02;
+        let maxDisp = threshold;
+
+        if (spikeAbs > maxDisp) { maxDisp = spikeAbs; region = 0; }
+        if (hollowAbs > maxDisp) { maxDisp = hollowAbs; region = 2; }
+        if (crackAbs > maxDisp) { maxDisp = crackAbs; region = 3; }
+        if (leanAbs > maxDisp) { maxDisp = leanAbs; region = 4; }
+        // Roughness wins where it beats the threshold and no other local trait is stronger
+        if (roughAbs > threshold && roughAbs > maxDisp) {
+          region = 5;
+        }
       }
     }
+
     regionArr[i] = region;
   }
 
   posAttr.needsUpdate = true;
 
-  // Add region attribute
   geo.setAttribute('region', new THREE.BufferAttribute(regionArr, 1));
-
-  // Recompute normals
   geo.computeVertexNormals();
 
   return geo;
@@ -353,7 +349,7 @@ export function buildGeometry(traits, seed) {
  */
 export function weightShadow(value) {
   return {
-    opacity: 0.15 + value * 0.4,
-    scale: 1 + value * 0.5,
+    opacity: 0.25 + value * 0.5,
+    scale: 1.2 + value * 0.8,
   };
 }

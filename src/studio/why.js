@@ -97,6 +97,24 @@ export function attachWhyBehaviour({ mesh, camera, rendererElement, shape: initi
     if (e.key === 'Escape') closeCard();
   }
 
+  /**
+   * Build a card element using DOM, NOT innerHTML, to prevent text injection (#6).
+   */
+  function buildCard(buildFn) {
+    const div = document.createElement('div');
+    div.className = 'why-card';
+
+    const closeBtn = document.createElement('button');
+    closeBtn.className = 'why-close';
+    closeBtn.setAttribute('aria-label', 'Close');
+    closeBtn.textContent = '×';
+    closeBtn.addEventListener('click', closeCard);
+    div.appendChild(closeBtn);
+
+    buildFn(div);
+    return div;
+  }
+
   function showTraitCard(regionIdx) {
     const traitName = TRAITS[regionIdx];
     const traitData = currentShape.traits?.[traitName];
@@ -104,63 +122,85 @@ export function attachWhyBehaviour({ mesh, camera, rendererElement, shape: initi
 
     let quoteText = null;
     if (source?.quote) {
-      // Verify the quote exists in its input's text
       const input = currentShape.inputs?.find((inp) => inp.id === source.inputId);
       if (input && input.text.includes(source.quote)) {
         quoteText = source.quote;
       } else if (input) {
-        quoteText = input.text; // show whole input text
+        quoteText = input.text;
       } else {
-        quoteText = source.quote; // fallback
+        quoteText = source.quote;
       }
     }
 
-    const content = quoteText
-      ? `<div class="why-trait">${traitName}</div>
-         <blockquote class="why-quote">"${quoteText}"</blockquote>`
-      : `<div class="why-trait">${traitName}</div>
-         <p class="why-body">This area reflects the ${traitName} of the shape.</p>`;
+    const newCard = buildCard((div) => {
+      const traitEl = document.createElement('div');
+      traitEl.className = 'why-trait';
+      traitEl.textContent = traitName; // safe: traitName is from TRAITS constant
+      div.appendChild(traitEl);
 
-    openCard(content);
+      if (quoteText) {
+        const bq = document.createElement('blockquote');
+        bq.className = 'why-quote';
+        bq.textContent = quoteText; // textContent prevents injection
+        div.appendChild(bq);
+      } else {
+        const p = document.createElement('p');
+        p.className = 'why-body';
+        p.textContent = `This area reflects the ${traitName} of the shape.`;
+        div.appendChild(p);
+      }
+    });
+
+    openCard(newCard);
   }
 
   function showBodyCard() {
     const metaphor = currentShape.metaphor || '';
     const inputs = currentShape.inputs || [];
 
-    const inputsHTML = inputs.map((inp) =>
-      `<div class="why-input">"${inp.text}"</div>`
-    ).join('');
+    const newCard = buildCard((div) => {
+      const metaEl = document.createElement('div');
+      metaEl.className = 'why-metaphor';
+      metaEl.textContent = metaphor; // textContent prevents injection
+      div.appendChild(metaEl);
 
-    const content = `
-      <div class="why-metaphor">${metaphor}</div>
-      ${inputsHTML ? `<div class="why-inputs">${inputsHTML}</div>` : ''}
-    `;
+      if (inputs.length) {
+        const wrap = document.createElement('div');
+        wrap.className = 'why-inputs';
+        for (const inp of inputs) {
+          const inpEl = document.createElement('div');
+          inpEl.className = 'why-input';
+          inpEl.textContent = `"${inp.text}"`; // textContent prevents injection
+          wrap.appendChild(inpEl);
+        }
+        div.appendChild(wrap);
+      }
+    });
 
-    openCard(content);
+    openCard(newCard);
   }
 
-  function openCard(content) {
+  function openCard(newCard) {
     closeCard();
-    card = document.createElement('div');
-    card.className = 'why-card';
-    card.innerHTML = `
-      <button class="why-close" aria-label="Close">×</button>
-      ${content}
-    `;
-    card.querySelector('.why-close').addEventListener('click', closeCard);
-    // Tap elsewhere closes
-    setTimeout(() => {
-      document.addEventListener('pointerdown', onOutsideClick, { once: true });
-    }, 0);
+    card = newCard;
     cardContainer.appendChild(card);
+
+    // #8: Re-add the outside-click listener each time (not {once: true})
+    // so tapping inside the card doesn't consume it.
+    setTimeout(() => {
+      document.addEventListener('pointerdown', onOutsideClick);
+    }, 0);
   }
 
   function onOutsideClick(e) {
-    if (card && !card.contains(e.target)) closeCard();
+    if (card && !card.contains(e.target)) {
+      document.removeEventListener('pointerdown', onOutsideClick);
+      closeCard();
+    }
   }
 
   function closeCard() {
+    document.removeEventListener('pointerdown', onOutsideClick);
     if (card) {
       card.remove();
       card = null;
@@ -186,7 +226,7 @@ export function attachWhyBehaviour({ mesh, camera, rendererElement, shape: initi
     for (let i = 0; i < posAttr.count; i++) {
       if (regionAttr.getX(i) === regionIdx) {
         colorArr[i * 3 + 0] = 1.0;  // R
-        colorArr[i * 3 + 1] = 0.75; // G (slight warmth)
+        colorArr[i * 3 + 1] = 0.75; // G
         colorArr[i * 3 + 2] = 0.5;  // B — warm tint
       }
     }
@@ -218,6 +258,7 @@ export function attachWhyBehaviour({ mesh, camera, rendererElement, shape: initi
     rendererElement.removeEventListener('pointerdown', onPointerDown);
     rendererElement.removeEventListener('pointerup', onPointerUp);
     document.removeEventListener('keydown', onKeyDown);
+    document.removeEventListener('pointerdown', onOutsideClick);
     closeCard();
   }
 

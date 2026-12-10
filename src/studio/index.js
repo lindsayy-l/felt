@@ -10,7 +10,6 @@ import { createSliders } from './sliders.js';
 import { createRadar } from './radar.js';
 import { attachWhyBehaviour } from './why.js';
 import { exportSTL } from './export.js';
-import { buildGeometry } from './geometry.js';
 import * as collection from './collection.js';
 import { edit } from '../express/api.js';
 
@@ -40,6 +39,24 @@ function el(tag, css, attrs = {}) {
 }
 
 // ---------------------------------------------------------------------------
+// Shared offscreen WebGLRenderer for thumbnails (#5)
+// One renderer, lazily created, reused for every thumbnail.
+// ---------------------------------------------------------------------------
+let _thumbRenderer = null;
+
+function getThumbRenderer() {
+  if (!_thumbRenderer) {
+    const THREE = window.__THREE__;
+    if (!THREE) return null; // SSR guard
+    _thumbRenderer = new THREE.WebGLRenderer({ antialias: false, alpha: false });
+    _thumbRenderer.setPixelRatio(1);
+    _thumbRenderer.setClearColor(0x1a1a1a);
+    _thumbRenderer.setSize(60, 60, false);
+  }
+  return _thumbRenderer;
+}
+
+// ---------------------------------------------------------------------------
 // openStudio
 // ---------------------------------------------------------------------------
 
@@ -55,11 +72,13 @@ export function openStudio(container, shape, opts = {}) {
 
   // Clear container
   container.innerHTML = '';
+  // #9: Use height: 100dvh so we don't depend on parent height
   container.style.cssText = `
     display: flex;
     flex-direction: column;
     width: 100%;
-    height: 100%;
+    min-height: 100dvh;
+    height: 100dvh;
     overflow: hidden;
     background: #111111;
     color: #fff;
@@ -137,7 +156,19 @@ export function openStudio(container, shape, opts = {}) {
       padding: 6px 14px; cursor: pointer; font-size: 13px;
     `);
     collBtn.textContent = 'My shapes';
-    collBtn.addEventListener('click', () => { dispose(); openCollection(container); });
+    // #4: Pass onBack that reopens the studio with current shape + current slider values
+    collBtn.addEventListener('click', () => {
+      const savedValues = { ...currentValues };
+      dispose();
+      openCollection(container, {
+        onBack: () => openStudio(container, shape, {
+          ...opts,
+          // Restore current values by pre-populating them in the shape traits
+          onBack,
+          _initialValues: savedValues,
+        }),
+      });
+    });
     headerRight.appendChild(collBtn);
   }
 
@@ -148,11 +179,13 @@ export function openStudio(container, shape, opts = {}) {
   const body = el('div', `
     display: flex;
     flex: 1;
+    min-height: 0;
     overflow: hidden;
   `);
 
   const viewerEl = el('div', `
     flex: 1;
+    min-height: 60vh;
     position: relative;
     overflow: hidden;
   `);
@@ -242,12 +275,15 @@ export function openStudio(container, shape, opts = {}) {
   const viewer = createViewer(viewerEl, shape);
 
   // --- Initialize radar ---
-  const radar = createRadar(radarContainer, plainTraits(shape));
+  // Use _initialValues if provided (restoring from collection back-nav)
+  const startValues = opts._initialValues || plainTraits(shape);
+  const radar = createRadar(radarContainer, startValues);
   sidebar.appendChild(radarContainer);
 
   // --- Initialize sliders ---
-  let currentValues = plainTraits(shape);
+  let currentValues = { ...startValues };
   let previousValues = { ...currentValues }; // for undo
+  let lastReqText = ''; // for undo of request text
 
   const sliders = createSliders(
     sidebar,
@@ -259,6 +295,12 @@ export function openStudio(container, shape, opts = {}) {
     },
     readOnly
   );
+
+  // If restoring from collection, update viewer + radar to restored values
+  if (opts._initialValues) {
+    viewer.update(startValues);
+    radar.update(startValues);
+  }
 
   // --- Typed request box ---
   if (!readOnly) {
@@ -297,22 +339,43 @@ export function openStudio(container, shape, opts = {}) {
     async function handleSubmit() {
       const text = reqInput.value.trim();
       if (!text) return;
+
+      // #7: Show "…" and disable input while waiting
       submitBtn.disabled = true;
+      reqInput.disabled = true;
       submitBtn.textContent = '…';
-      replyEl.textContent = '';
+      replyEl.textContent = '…';
 
       try {
         const shapeForEdit = { ...shape, traits: currentTraitsObj() };
         const result = await edit(shapeForEdit, text);
+        replyEl.textContent = '';
+
         if (result?.changes && Object.keys(result.changes).length > 0) {
           previousValues = { ...currentValues };
-          // Animate sliders to new values
-          sliders.setValues(result.changes, true);
+          lastReqText = text;
+
+          // #7: Clamp incoming values to 0-1, ignore unknown keys
+          const safeChanges = {};
+          for (const name of TRAITS) {
+            if (name in result.changes) {
+              safeChanges[name] = Math.max(0, Math.min(1, Number(result.changes[name]) || 0));
+            }
+          }
+
+          // #7: Animate all changed sliders together; rebuild on each animation frame
+          sliders.setValues(safeChanges, true, (animValues) => {
+            viewer.update(animValues);
+            radar.update(animValues);
+          });
+
           // Push edits to trait objects
-          for (const [traitName, newVal] of Object.entries(result.changes)) {
-            if (shape.traits[traitName]) {
-              shape.traits[traitName].edits = shape.traits[traitName].edits || [];
-              shape.traits[traitName].edits.push(text);
+          for (const name of TRAITS) {
+            if (name in safeChanges) {
+              if (shape.traits[name] && typeof shape.traits[name] === 'object') {
+                shape.traits[name].edits = shape.traits[name].edits || [];
+                shape.traits[name].edits.push(text);
+              }
             }
           }
           replyEl.textContent = result.reply || '';
@@ -326,6 +389,7 @@ export function openStudio(container, shape, opts = {}) {
       }
 
       submitBtn.disabled = false;
+      reqInput.disabled = false;
       submitBtn.textContent = 'Submit';
     }
 
@@ -341,6 +405,20 @@ export function openStudio(container, shape, opts = {}) {
       radar.update(currentValues);
       undoBtn.style.display = 'none';
       replyEl.textContent = '';
+
+      // #7: Undo also removes the request text from edits arrays
+      if (lastReqText) {
+        for (const name of TRAITS) {
+          if (shape.traits[name] && typeof shape.traits[name] === 'object') {
+            const edits = shape.traits[name].edits;
+            if (Array.isArray(edits)) {
+              const idx = edits.lastIndexOf(lastReqText);
+              if (idx >= 0) edits.splice(idx, 1);
+            }
+          }
+        }
+        lastReqText = '';
+      }
     });
 
     reqActions.appendChild(submitBtn);
@@ -396,11 +474,13 @@ export function openCollection(container, opts = {}) {
   const { onBack } = opts;
 
   container.innerHTML = '';
+  // #9: Use 100dvh so layout doesn't depend on parent height
   container.style.cssText = `
     display: flex;
     flex-direction: column;
     width: 100%;
-    height: 100%;
+    min-height: 100dvh;
+    height: 100dvh;
     overflow: hidden;
     background: #111111;
     color: #fff;
@@ -454,9 +534,9 @@ export function openCollection(container, opts = {}) {
       card.addEventListener('mouseenter', () => { card.style.background = 'rgba(255,255,255,0.07)'; });
       card.addEventListener('mouseleave', () => { card.style.background = 'rgba(255,255,255,0.04)'; });
 
-      // Thumbnail
-      const thumb = renderThumbnail(savedShape);
-      card.appendChild(thumb);
+      // Thumbnail (#5: shared renderer)
+      const img = renderThumbnail(savedShape);
+      card.appendChild(img);
 
       const info = el('div', `flex: 1;`);
       const dateEl = el('div', `font-size: 11px; color: rgba(255,255,255,0.3); margin-bottom: 4px;`);
@@ -466,6 +546,21 @@ export function openCollection(container, opts = {}) {
       info.appendChild(dateEl);
       info.appendChild(metaEl);
       card.appendChild(info);
+
+      // #4: Remove button — stops click from propagating to open shape
+      const removeBtn = el('button', `
+        background: none; border: 1px solid rgba(255,0,0,0.2);
+        color: rgba(255,100,100,0.5); border-radius: 5px;
+        padding: 4px 10px; font-size: 12px; cursor: pointer;
+        flex-shrink: 0;
+      `);
+      removeBtn.textContent = 'Remove';
+      removeBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        collection.remove(savedShape.id);
+        card.remove();
+      });
+      card.appendChild(removeBtn);
 
       card.addEventListener('click', () => {
         openStudio(container, savedShape, {
@@ -482,34 +577,68 @@ export function openCollection(container, opts = {}) {
   container.appendChild(listEl);
 }
 
+// ---------------------------------------------------------------------------
+// Thumbnails — shared offscreen renderer (#5)
+// ONE WebGLRenderer is reused for every thumbnail to avoid context limit.
+// ---------------------------------------------------------------------------
+
+/** Module-level shared renderer, lazily created. */
+let _sharedThumbRenderer = null;
+let _sharedThumbScene = null;
+let _sharedThumbCamera = null;
+
 /**
- * Render a small static thumbnail of a shape onto a canvas.
+ * Render a thumbnail of a shape and return an <img> element.
  * @param {object} shape
- * @returns {HTMLCanvasElement}
+ * @returns {HTMLImageElement}
  */
 function renderThumbnail(shape) {
-  const canvas = document.createElement('canvas');
-  canvas.width = 60;
-  canvas.height = 60;
-  canvas.style.cssText = `
+  const img = document.createElement('img');
+  img.width = 60;
+  img.height = 60;
+  img.style.cssText = `
     width: 60px; height: 60px; border-radius: 6px;
-    background: #1a1a1a; flex-shrink: 0;
+    background: #1a1a1a; flex-shrink: 0; display: block;
   `;
+  img.alt = shape.metaphor || '';
 
-  // Render async so we don't block
-  import('./viewer.js').then(({ createViewer }) => {
-    // Create an offscreen container
-    const offscreen = document.createElement('div');
-    offscreen.style.cssText = `width: 60px; height: 60px; position: fixed; left: -1000px; top: -1000px;`;
-    document.body.appendChild(offscreen);
+  // Lazy-init the shared renderer + scene
+  import('three').then(({ WebGLRenderer, PerspectiveCamera, Scene, Mesh,
+    MeshStandardMaterial, AmbientLight, DirectionalLight }) => {
+    import('./geometry.js').then(({ buildGeometry }) => {
+      if (!_sharedThumbRenderer) {
+        _sharedThumbRenderer = new WebGLRenderer({ antialias: false, alpha: false });
+        _sharedThumbRenderer.setPixelRatio(1);
+        _sharedThumbRenderer.setClearColor(0x1a1a1a);
+        _sharedThumbRenderer.setSize(60, 60, false);
 
-    const v = createViewer(offscreen, shape);
-    v.renderer.render(v.scene, v.camera);
-    const ctx = canvas.getContext('2d');
-    ctx.drawImage(v.renderer.domElement, 0, 0, 60, 60);
-    v.dispose();
-    document.body.removeChild(offscreen);
+        _sharedThumbScene = new Scene();
+        _sharedThumbScene.add(new AmbientLight(0xfff4e0, 0.7));
+        const dl = new DirectionalLight(0xfff0d0, 1.4);
+        dl.position.set(3, 5, 4);
+        _sharedThumbScene.add(dl);
+
+        _sharedThumbCamera = new PerspectiveCamera(45, 1, 0.1, 50);
+        _sharedThumbCamera.position.set(0, 1.2, 3.5);
+        _sharedThumbCamera.lookAt(0, 0, 0);
+      }
+
+      const geo = buildGeometry(shape.traits, shape.seed);
+      const mat = new MeshStandardMaterial({ color: 0xc8beb0, roughness: 0.85, metalness: 0 });
+      const mesh = new Mesh(geo, mat);
+
+      // Add, render, then remove (no animation loop)
+      _sharedThumbScene.add(mesh);
+      _sharedThumbRenderer.render(_sharedThumbScene, _sharedThumbCamera);
+      img.src = _sharedThumbRenderer.domElement.toDataURL();
+      _sharedThumbScene.remove(mesh);
+
+      geo.dispose();
+      mat.dispose();
+    });
+  }).catch(() => {
+    // Thumbnail render failed — img stays as alt text, not a critical error
   });
 
-  return canvas;
+  return img;
 }

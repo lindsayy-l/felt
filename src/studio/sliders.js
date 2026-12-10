@@ -96,12 +96,22 @@ export function createSliders(container, initialValues, onChange, disabled = fal
 
   container.appendChild(panel);
 
-  function setValues(newValues, animate = false) {
+  /**
+   * Set slider values, optionally animating them.
+   * @param {Record<string, number>} newValues
+   * @param {boolean} [animate]
+   * @param {(values: Record<string, number>) => void} [onAnimate]
+   *   Called on every animation frame with the current intermediate values.
+   *   If provided, the onChange callback is NOT called during animation (caller handles it).
+   */
+  function setValues(newValues, animate = false, onAnimate = null) {
+    // Collect which sliders need animating
+    const toAnimate = [];
     for (const name of TRAITS) {
       if (newValues[name] !== undefined) {
         const v = extractValue(newValues[name]);
         if (animate) {
-          animateSlider(name, values[name], v);
+          toAnimate.push({ name, from: values[name], to: v });
         } else {
           values[name] = v;
           inputs[name].input.value = String(v);
@@ -111,23 +121,29 @@ export function createSliders(container, initialValues, onChange, disabled = fal
     }
     if (!animate) {
       onChange({ ...values });
+      return;
     }
-  }
 
-  function animateSlider(name, from, to) {
+    // Animate all changed sliders together, one rAF loop
     const start = performance.now();
     const duration = 600;
+
     function step(now) {
       const t = Math.min((now - start) / duration, 1);
-      // ease-out cubic
       const eased = 1 - Math.pow(1 - t, 3);
-      const current = from + (to - from) * eased;
-      values[name] = current;
-      inputs[name].input.value = String(current);
-      inputs[name].valueLabel.textContent = current.toFixed(2);
+      for (const { name, from, to } of toAnimate) {
+        const current = from + (to - from) * eased;
+        values[name] = current;
+        inputs[name].input.value = String(current);
+        inputs[name].valueLabel.textContent = current.toFixed(2);
+      }
+      if (onAnimate) {
+        onAnimate({ ...values });
+      }
       if (t < 1) {
         requestAnimationFrame(step);
       } else {
+        // Final: call onChange once at the end
         onChange({ ...values });
       }
     }

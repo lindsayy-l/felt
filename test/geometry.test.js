@@ -288,6 +288,67 @@ test('REGIONS has 7 entries ending with body', () => {
   assert.strictEqual(REGIONS.length, 7);
   assert.strictEqual(REGIONS[6], 'body');
 });
+// ---------------------------------------------------------------------------
+// Tests: region tagging correctness (Part B review fixes)
+// ---------------------------------------------------------------------------
+test('shape-01 crack region > 1% of vertices', () => {
+  const geo = buildGeometry(shape01.traits, shape01.seed);
+  const totalVerts = geo.getAttribute('position').count;
+  const crackCount = countRegion(geo, 3); // TRAITS[3] = 'crack'
+  const fraction = crackCount / totalVerts;
+  assert.ok(fraction > 0.01, `crack region fraction ${(fraction * 100).toFixed(1)}% should be > 1% (crack=0.6)`);
+  geo.dispose();
+});
+
+test('shape-01 weight region < 30% of vertices', () => {
+  const geo = buildGeometry(shape01.traits, shape01.seed);
+  const totalVerts = geo.getAttribute('position').count;
+  const weightCount = countRegion(geo, 1); // TRAITS[1] = 'weight'
+  const fraction = weightCount / totalVerts;
+  assert.ok(fraction < 0.30, `weight region fraction ${(fraction * 100).toFixed(1)}% should be < 30% (weight=0.7)`);
+  geo.dispose();
+});
+
+test('shape-01 hollow region between 2% and 25% of vertices', () => {
+  const geo = buildGeometry(shape01.traits, shape01.seed);
+  const totalVerts = geo.getAttribute('position').count;
+  const hollowCount = countRegion(geo, 2); // TRAITS[2] = 'hollow'
+  const fraction = hollowCount / totalVerts;
+  assert.ok(fraction >= 0.02 && fraction <= 0.25,
+    `hollow region fraction ${(fraction * 100).toFixed(1)}% should be between 2% and 25% (hollow=0.8)`);
+  geo.dispose();
+});
+
+test('shape-01 body region > 10% of vertices', () => {
+  const geo = buildGeometry(shape01.traits, shape01.seed);
+  const totalVerts = geo.getAttribute('position').count;
+  const bodyCount = countRegion(geo, 6); // 6 = body
+  const fraction = bodyCount / totalVerts;
+  assert.ok(fraction > 0.10, `body region fraction ${(fraction * 100).toFixed(1)}% should be > 10%`);
+  geo.dispose();
+});
+
+test('every trait >= 0.3 has at least 0.5% of vertices in its region (all fixtures)', () => {
+  const fixtureList = [shape01, shape02, shape03];
+  const traitNames = ['spikes', 'weight', 'hollow', 'crack', 'lean', 'roughness'];
+  for (const shape of fixtureList) {
+    const geo = buildGeometry(shape.traits, shape.seed);
+    const totalVerts = geo.getAttribute('position').count;
+    for (let t = 0; t < traitNames.length; t++) {
+      const name = traitNames[t];
+      const val = typeof shape.traits[name] === 'object' ? shape.traits[name].value : shape.traits[name];
+      if (val >= 0.3) {
+        const regionCount = countRegion(geo, t);
+        const fraction = regionCount / totalVerts;
+        assert.ok(fraction >= 0.005,
+          `${shape.id} trait '${name}' (value=${val}) has only ${(fraction * 100).toFixed(2)}% of vertices, need >= 0.5%`);
+      }
+    }
+    geo.dispose();
+  }
+});
+
+
 
 // ---------------------------------------------------------------------------
 // STL triangle count test
