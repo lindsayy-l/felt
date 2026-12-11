@@ -4,16 +4,40 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Felt</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,400;1,500&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/src/shared/felt-tokens.css">
     <style>
-      *, *::before, *::after { box-sizing: border-box; }
-      body { margin: 0; font-family: system-ui, sans-serif; background: #111; color: #eee; }
+      *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+      html { scroll-behavior: smooth; }
+      body {
+        background: var(--felt-night);
+        color: var(--felt-fog);
+        font-family: var(--felt-font-ui);
+        font-size: var(--felt-text-body);
+        line-height: 1.55;
+        -webkit-font-smoothing: antialiased;
+      }
       #app { min-height: 100dvh; }
+
+      /* Focus ring — 3px sage glow on every interactive element */
+      :focus-visible {
+        outline: none;
+        box-shadow: 0 0 0 3px var(--felt-sage-soft);
+      }
+
+      /* Respect prefers-reduced-motion */
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+          animation-duration: 0.01ms !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
     </style>
   </head>
   <body>
-    <div id="app">
-      <p style="padding:2rem;opacity:.5">Felt is a reflection tool, not therapy.</p>
-    </div>
+    <div id="app"></div>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>
