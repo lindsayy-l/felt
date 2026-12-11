@@ -1,0 +1,62 @@
+/* Felt brand tokens: Sage & Peach.
+   Hand this file to Bob: import it once (e.g. in index.html) and use the variables everywhere.
+   Fonts: <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,400;1,500&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet"> */
+
+:root {
+  /* Colour: surfaces */
+  --felt-night:      #141B1D;  /* page background */
+  --felt-slate:      #1C2528;  /* panels, sidebars */
+  --felt-slate-2:    #232E31;  /* raised cards, inputs */
+  --felt-line:       #2E393C;  /* borders, slider tracks, dividers */
+
+  /* Colour: text */
+  --felt-fog:        #ECEFEA;  /* primary text */
+  --felt-fog-muted:  #A9B3AE;  /* secondary text, values, captions */
+  --felt-fog-faint:  #6F7A76;  /* eyebrows, placeholders, disabled */
+
+  /* Colour: brand */
+  --felt-sage:       #7E9483;  /* calm interface: slider fills, trait-map shape, focus rings */
+  --felt-sage-soft:  rgba(126,148,131,.32);
+  --felt-peach:      #F2B48C;  /* "this came from your words": primary button, knobs, tapped region */
+  --felt-peach-glow: rgba(242,180,140,.28);
+  --felt-on-peach:   #141B1D;  /* text on peach */
+
+  /* Colour: the shape */
+  --felt-stone-light: #F6DCC8; /* warm highlight */
+  --felt-stone:       #AEB8B2; /* body */
+  --felt-stone-dark:  #5D6A68; /* shadow side, crack */
+
+  /* Colour: support card (crisis) */
+  --felt-support:     #E9DCC9; /* calm, never red */
+
+  /* Type */
+  --felt-font-display: 'Cormorant Garamond', Georgia, serif;   /* logo, metaphors, quotes, screen titles */
+  --felt-font-ui:      'Alegreya Sans', 'Segoe UI', sans-serif; /* everything else */
+  --felt-text-hero:    64px;  /* logo on welcome */
+  --felt-text-title:   32px;  /* metaphor, screen titles (display, italic) */
+  --felt-text-quote:   20px;  /* why-card quotes (display, italic) */
+  --felt-text-body:    16px;
+  --felt-text-ui:      15px;  /* slider labels, buttons */
+  --felt-text-small:   13px;  /* captions, "From what you wrote" */
+  --felt-text-eyebrow: 11px;  /* uppercase labels, letter-spacing .12em */
+
+  /* Space (4px base) */
+  --felt-space-1: 4px;  --felt-space-2: 8px;  --felt-space-3: 12px;
+  --felt-space-4: 16px; --felt-space-5: 24px; --felt-space-6: 32px; --felt-space-7: 48px;
+
+  /* Shape of things */
+  --felt-radius-pill: 999px;  /* buttons, inputs */
+  --felt-radius-card: 14px;   /* cards, tiles */
+  --felt-radius-screen: 18px;
+
+  /* Depth */
+  --felt-shadow-card: 0 10px 30px rgba(0,0,0,.25);
+  --felt-glow-peach:  0 0 24px var(--felt-peach-glow);
+  --felt-glow-shape:  0 0 60px var(--felt-peach-glow);
+
+  /* Motion */
+  --felt-ease: cubic-bezier(.22,1,.36,1);  /* ease-out, soft landing */
+  --felt-dur-fast: 150ms;   /* hovers, presses */
+  --felt-dur-base: 300ms;   /* cards, screen fades */
+  --felt-dur-slow: 600ms;   /* slider animation after a typed request */
+}

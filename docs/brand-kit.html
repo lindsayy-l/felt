@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Felt: brand kit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Alegreya+Sans:wght@400;500;700&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="felt-tokens.css">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--felt-night);color:var(--felt-fog);font-family:var(--felt-font-ui);font-size:16px;line-height:1.55}
+  a{color:var(--felt-peach)}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 40px}
+  nav{position:sticky;top:0;z-index:20;background:rgba(20,27,29,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--felt-line)}
+  nav .wrap{display:flex;gap:22px;align-items:center;height:56px;overflow-x:auto}
+  nav .brand{font-family:var(--felt-font-display);font-size:24px;font-weight:500;margin-right:10px}
+  nav a{color:var(--felt-fog-muted);text-decoration:none;font-size:14px;white-space:nowrap}
+  nav a:hover{color:var(--felt-fog)}
+  header{padding:90px 0 60px;background:radial-gradient(ellipse at 70% 40%,#283234,var(--felt-night) 65%)}
+  header .wrap{display:grid;grid-template-columns:1.2fr 1fr;align-items:center;gap:40px}
+  .eyebrow{font-size:var(--felt-text-eyebrow);letter-spacing:.12em;text-transform:uppercase;color:var(--felt-fog-faint)}
+  h1{font-family:var(--felt-font-display);font-weight:500;font-size:84px;line-height:1}
+  .lede{font-family:var(--felt-font-display);font-style:italic;font-size:26px;color:var(--felt-fog-muted);margin-top:14px;max-width:520px}
+  .meta-row{display:flex;gap:28px;margin-top:28px;font-size:14px;color:var(--felt-fog-muted)}
+  .meta-row b{display:block;color:var(--felt-fog);font-weight:500}
+  section{padding:70px 0;border-top:1px solid var(--felt-line)}
+  h2{font-family:var(--felt-font-display);font-weight:500;font-size:44px;line-height:1.1;margin-top:6px}
+  .intro{color:var(--felt-fog-muted);max-width:720px;margin-top:10px}
+  h3{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--felt-fog-faint);font-weight:500;margin:34px 0 14px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+  .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+  @media(max-width:900px){.grid2,.grid3,.grid4,header .wrap{grid-template-columns:1fr}}
+  .panel{background:var(--felt-slate);border:1px solid var(--felt-line);border-radius:var(--felt-radius-screen);padding:28px}
+  .note{font-size:14px;color:var(--felt-fog-muted)}
+  .mono{font-family:'IBM Plex Mono',monospace;font-size:12.5px}
+  /* shape */
+  .blob{width:var(--bw,220px);height:calc(var(--bw,220px)*.87);border-radius:52% 48% 58% 42%/56% 50% 50% 44%;background:radial-gradient(circle at 30% 25%,var(--felt-stone-light),var(--felt-stone) 38%,var(--felt-stone-dark) 88%);box-shadow:var(--felt-glow-shape),inset -12px -16px 26px rgba(5,10,8,.5);position:relative}
+  .blob::before{content:"";position:absolute;width:24%;height:22%;border-radius:50%;right:22%;top:20%;background:radial-gradient(circle at 60% 60%,#4E5A58,#97A39D);box-shadow:var(--hl,0 0 18px var(--felt-peach),0 0 0 2px var(--felt-peach))}
+  .blob::after{content:"";position:absolute;left:16%;right:14%;top:47%;height:3px;border-radius:3px;background:var(--felt-stone-dark);transform:rotate(-12deg)}
+  .shadow{width:calc(var(--bw,220px)*1.05);height:18px;border-radius:50%;background:var(--felt-peach-glow);filter:blur(8px);margin:14px auto 0;opacity:.6}
+  .obj{display:flex;flex-direction:column;align-items:center}
+  /* logo */
+  .logo-tile{border-radius:var(--felt-radius-card);height:200px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;border:1px solid var(--felt-line)}
+  .wordmark{font-family:var(--felt-font-display);font-weight:500;font-size:68px;line-height:1}
+  .lockup{display:flex;align-items:center;gap:14px}
+  .dont{position:relative}
+  .dont::after{content:"✕";position:absolute;top:10px;right:12px;color:#E58C7A;font-size:14px}
+  /* colour */
+  .sw{border-radius:var(--felt-radius-card);overflow:hidden;border:1px solid var(--felt-line);background:var(--felt-slate)}
+  .sw .chip{height:110px;display:flex;align-items:flex-end;padding:10px 12px;font-size:12px}
+  .sw .info{padding:12px 14px}
+  .sw .info b{font-weight:500;font-size:16px}
+  .sw .info .mono{color:var(--felt-fog-muted);display:block;margin:2px 0 6px}
+  .sw .info p{font-size:13px;color:var(--felt-fog-muted)}
+  .ratio{display:flex;height:34px;border-radius:10px;overflow:hidden;margin-top:12px}
+  .ratio div{display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--felt-night)}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--felt-line)}
+  th{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--felt-fog-faint);font-weight:500}
+  .pass{color:var(--felt-sage)} .fail{color:#E58C7A}
+  /* type */
+  .spec{display:grid;grid-template-columns:200px 1fr;gap:20px;align-items:baseline;padding:18px 0;border-bottom:1px solid var(--felt-line)}
+  .spec .lab{font-size:13px;color:var(--felt-fog-muted)}
+  .spec .lab .mono{display:block;color:var(--felt-fog-faint)}
+  .disp{font-family:var(--felt-font-display)}
+  .specimen{font-size:15px;color:var(--felt-fog-muted);word-break:break-all;margin-top:10px}
+  /* components */
+  .btn{display:inline-flex;align-items:center;justify-content:center;font-family:var(--felt-font-ui);font-size:var(--felt-text-ui);font-weight:500;padding:10px 22px;border-radius:var(--felt-radius-pill);border:1px solid var(--felt-line);color:var(--felt-fog);background:transparent;cursor:pointer;transition:all var(--felt-dur-fast) var(--felt-ease)}
+  .btn:hover{border-color:var(--felt-fog-faint)}
+  .btn.p{background:var(--felt-peach);color:var(--felt-on-peach);border-color:transparent;box-shadow:var(--felt-glow-peach)}
+  .btn.p:hover{filter:brightness(1.05);transform:translateY(-1px)}
+  .btn.ghost{border-color:transparent;color:var(--felt-fog-muted)}
+  .btn[disabled]{opacity:.4;cursor:not-allowed;box-shadow:none}
+  .comp-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+  .row{font-size:var(--felt-text-ui)}
+  .row .top{display:flex;justify-content:space-between}
+  .row .top span:last-child{color:var(--felt-fog-muted);font-variant-numeric:tabular-nums}
+  .row.hl .top span:first-child{color:var(--felt-peach)}
+  .row.off{opacity:.45}
+  .track{height:10px;border-radius:10px;background:var(--felt-line);margin-top:6px;position:relative}
+  .fill{position:absolute;left:0;top:0;bottom:0;border-radius:10px;background:var(--felt-sage)}
+  .knob{position:absolute;top:50%;width:20px;height:20px;border-radius:50%;background:var(--felt-peach);border:3px solid var(--felt-slate);transform:translate(-50%,-50%);box-shadow:0 0 10px var(--felt-peach-glow)}
+  .input{font-family:var(--felt-font-ui);font-size:var(--felt-text-ui);padding:11px 16px;border-radius:var(--felt-radius-pill);border:1px solid var(--felt-line);background:var(--felt-slate-2);color:var(--felt-fog);width:100%}
+  .input.focus{border-color:var(--felt-sage);box-shadow:0 0 0 3px var(--felt-sage-soft)}
+  textarea.input{border-radius:var(--felt-radius-card);min-height:96px;resize:none;line-height:1.5}
+  .card{padding:14px 16px;border-radius:var(--felt-radius-card);background:var(--felt-slate-2);border:1px solid var(--felt-line);box-shadow:var(--felt-shadow-card)}
+  .card .k{font-size:var(--felt-text-eyebrow);letter-spacing:.12em;text-transform:uppercase;color:var(--felt-peach)}
+  .card .q{font-family:var(--felt-font-display);font-size:var(--felt-text-quote);font-style:italic;margin-top:3px;line-height:1.25}
+  .card .from{font-size:var(--felt-text-small);color:var(--felt-fog-muted);margin-top:6px}
+  .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .tile{border-radius:var(--felt-radius-card);border:1px solid var(--felt-line);background:var(--felt-slate-2);padding:14px 12px;text-align:center;font-size:14px}
+  .tile .ic{width:34px;height:34px;margin:0 auto 8px;border-radius:50%}
+  .tile.on{border-color:var(--felt-peach);box-shadow:0 0 0 1px var(--felt-peach),var(--felt-glow-peach)}
+  .qcard{border-radius:var(--felt-radius-screen);background:var(--felt-slate);border:1px solid var(--felt-line);padding:26px}
+  .qcard .q{font-family:var(--felt-font-display);font-size:30px;line-height:1.15;margin:6px 0 16px}
+  .mic{width:44px;height:44px;border-radius:50%;border:1px solid var(--felt-line);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .steps{display:flex;gap:8px;align-items:center}
+  .steps span{height:4px;flex:1;border-radius:4px;background:var(--felt-line)}
+  .steps span.done{background:var(--felt-sage)} .steps span.now{background:var(--felt-peach)}
+  .support{border-radius:var(--felt-radius-screen);background:var(--felt-support);color:#2A2622;padding:24px}
+  .support h4{font-family:var(--felt-font-display);font-size:26px;font-weight:500}
+  .support p{margin-top:6px;font-size:15px}
+  .toast{display:inline-flex;gap:8px;align-items:center;padding:9px 16px;border-radius:var(--felt-radius-pill);background:var(--felt-slate-2);border:1px solid var(--felt-line);font-size:14px}
+  .toast i{width:8px;height:8px;border-radius:50%;background:var(--felt-sage)}
+  .coll{display:flex;gap:16px;align-items:center;padding:14px 16px;border-radius:var(--felt-radius-card);background:var(--felt-slate-2);border:1px solid var(--felt-line)}
+  .coll .date{font-size:var(--felt-text-small);color:var(--felt-fog-faint)}
+  .coll .m{font-family:var(--felt-font-display);font-style:italic;font-size:20px}
+  /* flow */
+  .flow{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  @media(max-width:900px){.flow{grid-template-columns:1fr}}
+  .scr{border-radius:var(--felt-radius-screen);border:1px solid var(--felt-line);height:300px;overflow:hidden;position:relative;background:radial-gradient(ellipse at 50% 35%,#283234,var(--felt-night) 72%);padding:22px;display:flex;flex-direction:column}
+  .scr .lbl{position:absolute;top:10px;right:14px;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--felt-fog-faint)}
+  .scr .t{font-family:var(--felt-font-display);font-size:24px;line-height:1.15}
+  .scr .s{font-size:13px;color:var(--felt-fog-muted);margin-top:4px}
+  .scr .grow{flex:1;display:flex;align-items:center;justify-content:center}
+  .choice{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+  .choice div{border:1px solid var(--felt-line);border-radius:var(--felt-radius-card);padding:12px;font-size:14px;background:var(--felt-slate-2)}
+  .choice div small{display:block;color:var(--felt-fog-muted);font-size:12px}
+  /* voice */
+  .dd{border-radius:var(--felt-radius-card);padding:16px 18px;background:var(--felt-slate)}
+  .dd .h{font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:500}
+  .dd.do .h{color:var(--felt-sage)} .dd.dont2 .h{color:#E58C7A}
+  .dd p{font-family:var(--felt-font-display);font-size:20px;font-style:italic;margin-top:8px;line-height:1.3}
+  .dd .why{font-size:13px;color:var(--felt-fog-muted);margin-top:6px}
+  pre{background:#0E1416;border:1px solid var(--felt-line);border-radius:var(--felt-radius-card);padding:18px;overflow:auto;font-family:'IBM Plex Mono',monospace;font-size:12.5px;line-height:1.6;color:#C9D2CD;max-height:420px}
+  .motion-demo{height:10px;border-radius:10px;background:var(--felt-line);position:relative;margin-top:10px}
+  .motion-demo div{position:absolute;top:50%;width:18px;height:18px;border-radius:50%;background:var(--felt-peach);transform:translate(-50%,-50%);animation:slide 2.4s var(--felt-ease) infinite alternate}
+  @keyframes slide{from{left:10%}to{left:85%}}
+  footer{padding:60px 0 90px;border-top:1px solid var(--felt-line);color:var(--felt-fog-faint);font-size:14px}
+</style>
+</head>
+<body>
+
+<nav><div class="wrap">
+  <span class="brand">Felt</span>
+  <a href="#logo">Logo</a><a href="#colour">Colour</a><a href="#type">Type</a><a href="#shape">The shape</a><a href="#components">Components</a><a href="#screens">Screens</a><a href="#layout">Layout &amp; motion</a><a href="#voice">Voice</a><a href="#a11y">Accessibility</a><a href="#tokens">Tokens</a>
+</div></nav>
+
+<header><div class="wrap">
+  <div>
+    <div class="eyebrow">Brand kit · v1 · December 2026</div>
+    <h1>Felt</h1>
+    <div class="lede">Some feelings don't fit into words. Felt gives them a shape.</div>
+    <div class="meta-row">
+      <div><b>Palette</b>Sage &amp; Peach</div>
+      <div><b>Display</b>Cormorant Garamond</div>
+      <div><b>Interface</b>Alegreya Sans</div>
+      <div><b>Mood</b>Calm, dusky, warm</div>
+    </div>
+  </div>
+  <div class="obj" style="--bw:260px"><div class="blob"></div><div class="shadow"></div></div>
+</div></header>
+
+<!-- ESSENCE -->
+<section><div class="wrap">
+  <div class="eyebrow">01 · Essence</div>
+  <h2>What Felt should feel like</h2>
+  <div class="grid3" style="margin-top:28px">
+    <div class="panel"><div class="eyebrow">Like</div><p class="disp" style="font-size:24px;margin-top:6px">A stone you found at dusk and decided to keep.</p></div>
+    <div class="panel"><div class="eyebrow">Three words</div><p class="disp" style="font-size:24px;margin-top:6px">Quiet. Warm. Yours.</p></div>
+    <div class="panel"><div class="eyebrow">Never</div><p class="disp" style="font-size:24px;margin-top:6px">Clinical, cheery, gamified, or telling you how you feel.</p></div>
+  </div>
+  <h3>The one rule behind every colour choice</h3>
+  <p class="intro" style="margin-top:0"><b style="color:var(--felt-sage)">Sage</b> is the calm, everyday interface: tracks, fills, the trait map. <b style="color:var(--felt-peach)">Peach</b> only ever means <i>"this came from your words"</i>: the main action, the slider knobs you move, and the part of the shape you tapped. If peach is everywhere, it stops meaning anything.</p>
+</div></section>
+
+<!-- LOGO -->
+<section id="logo"><div class="wrap">
+  <div class="eyebrow">02 · Logo</div>
+  <h2>Wordmark and mark</h2>
+  <p class="intro">The wordmark is "Felt" set in Cormorant Garamond Medium, capital F. The mark is a small pebble with a hollow, which is the product's idea in one shape. Use the wordmark on its own most of the time; add the mark where space is square (app icon, favicon, tab).</p>
+  <div class="grid3" style="margin-top:26px">
+    <div class="logo-tile" style="background:var(--felt-night)"><div class="wordmark">Felt</div><div class="note">Primary, on Night</div></div>
+    <div class="logo-tile" style="background:var(--felt-fog);color:var(--felt-night)"><div class="wordmark">Felt</div><div class="note" style="color:#5E6B70">On Fog (slides, print)</div></div>
+    <div class="logo-tile" style="background:var(--felt-slate)"><div class="lockup"><svg width="54" height="48" viewBox="0 0 54 48"><defs><radialGradient id="pg" cx="30%" cy="25%"><stop offset="0" stop-color="#F6DCC8"/><stop offset=".45" stop-color="#AEB8B2"/><stop offset="1" stop-color="#5D6A68"/></radialGradient></defs><path d="M27 3C42 3 51 12 51 25s-9 20-24 20S3 39 3 25 12 3 27 3z" fill="url(#pg)"/><ellipse cx="34" cy="16" rx="6" ry="4.6" fill="#4E5A58" stroke="#F2B48C" stroke-width="1.5"/></svg><div class="wordmark" style="font-size:54px">Felt</div></div><div class="note">Lockup: mark + wordmark</div></div>
+  </div>
+  <div class="grid4" style="margin-top:16px">
+    <div class="logo-tile" style="height:150px;background:var(--felt-night)"><svg width="72" height="72" viewBox="0 0 72 72"><rect width="72" height="72" rx="16" fill="#1C2528"/><path d="M36 14c13 0 22 8 22 20s-9 18-22 18-22-6-22-18 9-20 22-20z" fill="url(#pg)"/><ellipse cx="43" cy="26" rx="5.5" ry="4.2" fill="#4E5A58" stroke="#F2B48C" stroke-width="1.4"/></svg><div class="note">App icon</div></div>
+    <div class="logo-tile dont" style="height:150px;background:var(--felt-night)"><div class="wordmark" style="font-size:44px;font-family:var(--felt-font-ui);font-weight:700">FELT</div><div class="note">Don't: all caps or other fonts</div></div>
+    <div class="logo-tile dont" style="height:150px;background:var(--felt-night)"><div class="wordmark" style="font-size:44px;color:var(--felt-peach)">Felt</div><div class="note">Don't: peach wordmark</div></div>
+    <div class="logo-tile dont" style="height:150px;background:linear-gradient(135deg,#7E9483,#F2B48C)"><div class="wordmark" style="font-size:44px">Felt</div><div class="note" style="color:#1C2528">Don't: busy backgrounds</div></div>
+  </div>
+  <p class="note" style="margin-top:14px">Clear space: keep at least the height of the "e" around the wordmark. Smallest size: 20px tall on screen.</p>
+</div></section>
+
+<!-- COLOUR -->
+<section id="colour"><div class="wrap">
+  <div class="eyebrow">03 · Colour</div>
+  <h2>Sage &amp; Peach</h2>
+  <p class="intro">A dusky green-grey night, with one warm light. Contrast ratios below are calculated live against the background they sit on (WCAG AA needs 4.5:1 for body text, 3:1 for large text and UI parts).</p>
+  <h3>Core</h3>
+  <div class="grid4" id="core"></div>
+  <h3>Supporting</h3>
+  <div class="grid4" id="support"></div>
+  <h3>How much of each</h3>
+  <div class="ratio">
+    <div style="flex:58;background:#141B1D;color:#A9B3AE">Night 58%</div>
+    <div style="flex:20;background:#1C2528;color:#A9B3AE">Slate 20%</div>
+    <div style="flex:10;background:#ECEFEA">Fog 10%</div>
+    <div style="flex:7;background:#7E9483">Sage 7%</div>
+    <div style="flex:5;background:#F2B48C">Peach 5%</div>
+  </div>
+  <p class="note" style="margin-top:8px">Mostly dark and quiet. Peach should be the smallest slice on any screen.</p>
+</div></section>
+
+<!-- TYPE -->
+<section id="type"><div class="wrap">
+  <div class="eyebrow">04 · Typography</div>
+  <h2>Two typefaces, two jobs</h2>
+  <p class="intro">Cormorant Garamond is the voice of the product and the user's own words: logo, metaphors, quotes, screen titles. Alegreya Sans is the quiet interface around it. Both are free on Google Fonts.</p>
+  <div class="grid2" style="margin-top:26px">
+    <div class="panel"><div class="eyebrow">Display</div><div class="disp" style="font-size:56px;line-height:1.05;margin-top:6px">Cormorant Garamond</div><div class="disp specimen">Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm Nn Oo Pp Qq Rr Ss Tt Uu Vv Ww Xx Yy Zz 0123456789 “”’…</div><p class="note" style="margin-top:12px">Medium 500 for the logo and titles. Italic 400 for metaphors and quotes. Never below 18px.</p></div>
+    <div class="panel"><div class="eyebrow">Interface</div><div style="font-size:52px;line-height:1.05;margin-top:6px">Alegreya Sans</div><div class="specimen">Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm Nn Oo Pp Qq Rr Ss Tt Uu Vv Ww Xx Yy Zz 0123456789</div><p class="note" style="margin-top:12px">Regular 400 for text, Medium 500 for buttons and labels. Uppercase only for tiny eyebrows, with .12em letter spacing.</p></div>
+  </div>
+  <h3>Scale</h3>
+  <div class="spec"><div class="lab">Hero / logo<span class="mono">Display 500 · 64px</span></div><div class="disp" style="font-size:64px;font-weight:500;line-height:1">Felt</div></div>
+  <div class="spec"><div class="lab">Title / metaphor<span class="mono">Display italic · 32px</span></div><div class="disp" style="font-size:32px;font-style:italic">A hollow spot I can't explain</div></div>
+  <div class="spec"><div class="lab">Question<span class="mono">Display 500 · 30px</span></div><div class="disp" style="font-size:30px;font-weight:500">If it were an object, what would it be?</div></div>
+  <div class="spec"><div class="lab">Quote<span class="mono">Display italic · 20px</span></div><div class="disp" style="font-size:20px;font-style:italic">“We haven't had a real conversation since September.”</div></div>
+  <div class="spec"><div class="lab">Body<span class="mono">UI 400 · 16px</span></div><div style="font-size:16px">Answer a few gentle questions, write it out, or pick what feels like it. There's no right way to do this.</div></div>
+  <div class="spec"><div class="lab">Interface<span class="mono">UI 500 · 15px</span></div><div style="font-size:15px;font-weight:500">Spikes · Weight · Hollow · Keep it · Download</div></div>
+  <div class="spec"><div class="lab">Caption<span class="mono">UI 400 · 13px</span></div><div style="font-size:13px;color:var(--felt-fog-muted)">From what you wrote · December 10, 2026</div></div>
+  <div class="spec"><div class="lab">Eyebrow<span class="mono">UI 500 · 11px · caps</span></div><div class="eyebrow" style="font-size:11px">Your shape</div></div>
+</div></section>
+
+<!-- SHAPE -->
+<section id="shape"><div class="wrap">
+  <div class="eyebrow">05 · The shape</div>
+  <h2>The hero of every screen</h2>
+  <p class="intro">The shape is river stone: matte, cool grey-green, warmed on one side by a peach light, with a soft peach glow underneath. It should always be the brightest thing on screen.</p>
+  <div class="grid3" style="margin-top:26px">
+    <div class="panel" style="display:flex;flex-direction:column;align-items:center;gap:14px"><div class="obj" style="--bw:170px;--hl:none"><div class="blob"></div><div class="shadow"></div></div><div class="note">Resting: no highlight</div></div>
+    <div class="panel" style="display:flex;flex-direction:column;align-items:center;gap:14px"><div class="obj" style="--bw:170px"><div class="blob"></div><div class="shadow"></div></div><div class="note">Tapped: the region glows peach</div></div>
+    <div class="panel"><div class="eyebrow">Material (three.js)</div>
+      <table style="margin-top:8px"><tr><td>Base colour</td><td class="mono">#AEB8B2</td></tr><tr><td>Roughness</td><td class="mono">0.85</td></tr><tr><td>Metalness</td><td class="mono">0</td></tr><tr><td>Key light</td><td class="mono">#F6DCC8, warm, upper left</td></tr><tr><td>Fill light</td><td class="mono">#7E9483, low, from right</td></tr><tr><td>Ground shadow</td><td class="mono">peach glow, darker with Weight</td></tr><tr><td>Tapped tint</td><td class="mono">#F2B48C on region vertices</td></tr></table>
+    </div>
+  </div>
+</div></section>
+
+<!-- COMPONENTS -->
+<section id="components"><div class="wrap">
+  <div class="eyebrow">06 · Components</div>
+  <h2>The pieces</h2>
+  <h3>Buttons</h3>
+  <div class="comp-row"><button class="btn p">Make my shape</button><button class="btn">Download for 3D printing</button><button class="btn ghost">Skip this one</button><button class="btn p" disabled>Make my shape</button></div>
+  <p class="note" style="margin-top:8px">Primary (peach, one per screen) · Secondary (outline) · Ghost (text only) · Disabled. All pill-shaped.</p>
+
+  <div class="grid2" style="margin-top:10px">
+    <div>
+      <h3>Sliders</h3>
+      <div class="panel" style="display:flex;flex-direction:column;gap:14px">
+        <div class="row"><div class="top"><span>Spikes</span><span>0.15</span></div><div class="track"><div class="fill" style="width:15%"></div><div class="knob" style="left:15%"></div></div></div>
+        <div class="row hl"><div class="top"><span>Hollow</span><span>0.80</span></div><div class="track"><div class="fill" style="width:80%"></div><div class="knob" style="left:80%"></div></div></div>
+        <div class="row off"><div class="top"><span>Weight</span><span>0.55</span></div><div class="track"><div class="fill" style="width:55%"></div><div class="knob" style="left:55%"></div></div></div>
+        <p class="note">Default · Highlighted (the tapped or just-changed trait turns peach) · Read-only (from the collection). Track 10px, knob 20px, so they're easy to grab.</p>
+      </div>
+      <h3>Inputs</h3>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div class="input" style="color:var(--felt-fog-faint)">Make it heavier…</div>
+        <div class="input focus">Close the hollow a bit</div>
+        <textarea class="input" placeholder="Write freely, or start with “I want to say to you…”"></textarea>
+      </div>
+    </div>
+    <div>
+      <h3>Why card</h3>
+      <div class="card"><div class="k">Hollow</div><div class="q">“We haven't had a real conversation since September.”</div><div class="from">From what you wrote</div></div>
+      <div class="card" style="margin-top:12px"><div class="k">Spikes</div><div class="q">“Inside jokes I'm not part of”</div><div class="from">From a tile you picked</div></div>
+      <div class="card" style="margin-top:12px"><div class="k">The whole shape</div><div class="q">A hollow spot I can't explain</div><div class="from">Made from 4 things you shared</div></div>
+      <h3>Trait map</h3>
+      <div class="panel" style="display:flex;justify-content:center" id="radar"></div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div>
+      <h3>Pick tiles</h3>
+      <div class="tiles">
+        <div class="tile"><div class="ic" style="background:radial-gradient(circle at 30% 30%,#B9C3BE,#5D6A68)"></div>Wet stone</div>
+        <div class="tile on"><div class="ic" style="background:repeating-linear-gradient(45deg,#A9B3AE 0 3px,#5D6A68 3px 6px)"></div>Frayed rope</div>
+        <div class="tile"><div class="ic" style="background:radial-gradient(circle at 50% 60%,#2E393C 30%,#AEB8B2 32%)"></div>Shell with something inside</div>
+        <div class="tile"><div class="ic" style="background:conic-gradient(from 0deg,#AEB8B2 0 10%,transparent 10% 25%,#AEB8B2 25% 35%,transparent 35% 50%,#AEB8B2 50% 60%,transparent 60% 75%,#AEB8B2 75% 85%,transparent 85%)"></div>Thorn</div>
+      </div>
+      <p class="note" style="margin-top:8px">Selected tiles get a peach ring, because the choice came from the user.</p>
+      <h3>Progress</h3>
+      <div class="steps"><span class="done"></span><span class="done"></span><span class="now"></span><span></span><span></span></div>
+      <p class="note" style="margin-top:8px">Thin and quiet. No numbers, no "step 3 of 5" pressure.</p>
+    </div>
+    <div>
+      <h3>Question card</h3>
+      <div class="qcard"><div class="eyebrow">A gentle question</div><div class="q">If it were an object, what would it be?</div>
+        <div style="display:flex;gap:10px"><div class="input" style="color:var(--felt-fog-faint)">Type, or tap the mic…</div><div class="mic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ECEFEA" stroke-width="1.6"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid3">
+    <div><h3>Support card</h3><div class="support"><h4>It sounds like a lot right now.</h4><p>You can call or text <b>988</b> (Canada and US) any time.</p><div style="margin-top:14px"><span class="btn" style="color:#2A2622;border-color:#C9B9A3">Keep going</span></div></div><p class="note" style="margin-top:8px">Warm cream, never red, never alarming.</p></div>
+    <div><h3>Saved toast</h3><div class="toast"><i></i>Saved to your shapes</div><p class="note" style="margin-top:8px">Fades in, stays 2 seconds, fades out.</p></div>
+    <div><h3>Collection item</h3><div class="coll"><div class="obj" style="--bw:56px"><div class="blob" style="box-shadow:inset -4px -6px 10px rgba(5,10,8,.5)"></div></div><div><div class="date">December 10, 2026</div><div class="m">A hollow spot I can't explain</div></div></div></div>
+  </div>
+</div></section>
+
+<!-- SCREENS -->
+<section id="screens"><div class="wrap">
+  <div class="eyebrow">07 · Screens</div>
+  <h2>One step per screen</h2>
+  <p class="intro">Following the outline: each step is its own calm screen, about five minutes end to end. These are sketches of how the kit applies, not final designs.</p>
+  <div class="flow" style="margin-top:26px">
+    <div class="scr"><span class="lbl">1 · Welcome</span><div class="grow" style="flex-direction:column;text-align:center"><div class="disp" style="font-size:54px;font-weight:500;line-height:1">Felt</div><div class="disp" style="font-style:italic;font-size:19px;color:var(--felt-fog-muted);margin:8px 0 18px">Some feelings don't fit into words.</div><span class="btn p">Begin</span></div><div class="note" style="text-align:center;font-size:12px">Felt is a reflection tool, not therapy.</div></div>
+    <div class="scr"><span class="lbl">2 · Choose</span><div class="t">How would you like to start?</div><div class="s">You can mix these. There's no wrong way.</div><div class="choice"><div>Answer questions<small>A few gentle ones</small></div><div>Write it out<small>Or an unsent message</small></div><div>Say it out loud<small>Just talk</small></div><div>Pick what feels like it<small>Objects and textures</small></div></div></div>
+    <div class="scr"><span class="lbl">3 · Express</span><div class="steps"><span class="done"></span><span class="now"></span><span></span><span></span></div><div class="t" style="margin-top:18px">Where do you feel it?</div><div style="margin-top:14px;display:flex;gap:8px"><div class="input" style="font-size:14px">My chest, like something's missing</div><div class="mic"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ECEFEA" stroke-width="1.6"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div></div><div style="margin-top:auto;display:flex;justify-content:space-between"><span class="btn ghost" style="padding-left:0">Skip</span><span class="btn p">Make my shape</span></div></div>
+    <div class="scr"><span class="lbl">4 · Shape</span><div class="eyebrow">Your shape</div><div class="t" style="font-style:italic">A hollow spot I can't explain</div><div class="grow"><div class="obj" style="--bw:130px;--hl:none"><div class="blob"></div><div class="shadow"></div></div></div><div style="text-align:center"><span class="btn p">Sculpt it</span></div></div>
+    <div class="scr"><span class="lbl">5 · Sculpt</span><div style="display:grid;grid-template-columns:1fr 130px;gap:14px;height:100%"><div class="grow"><div class="obj" style="--bw:110px"><div class="blob"></div><div class="shadow"></div></div></div><div style="display:flex;flex-direction:column;gap:9px;justify-content:center"><div class="row" style="font-size:12px"><div class="top"><span>Weight</span></div><div class="track"><div class="fill" style="width:55%"></div><div class="knob" style="left:55%;width:14px;height:14px"></div></div></div><div class="row hl" style="font-size:12px"><div class="top"><span>Hollow</span></div><div class="track"><div class="fill" style="width:80%"></div><div class="knob" style="left:80%;width:14px;height:14px"></div></div></div><div class="row" style="font-size:12px"><div class="top"><span>Crack</span></div><div class="track"><div class="fill" style="width:35%"></div><div class="knob" style="left:35%;width:14px;height:14px"></div></div></div></div></div></div>
+    <div class="scr"><span class="lbl">6 · Keep</span><div class="grow" style="flex-direction:column;gap:6px;text-align:center"><div class="obj" style="--bw:110px;--hl:none"><div class="blob"></div><div class="shadow"></div></div><div class="disp" style="font-size:22px;font-style:italic;margin-top:4px">It's yours now.</div><div class="comp-row" style="justify-content:center;margin-top:8px"><span class="btn p">Keep it</span><span class="btn">Download</span></div></div></div>
+  </div>
+</div></section>
+
+<!-- LAYOUT & MOTION -->
+<section id="layout"><div class="wrap">
+  <div class="eyebrow">08 · Layout &amp; motion</div>
+  <h2>Space, shape and movement</h2>
+  <div class="grid3" style="margin-top:26px">
+    <div class="panel"><div class="eyebrow">Spacing</div><p class="note" style="margin-top:6px">4px base. Use 8, 16, 24, 32, 48. When unsure, add more space, not less.</p><div style="display:flex;gap:6px;align-items:flex-end;margin-top:14px"><div style="width:4px;height:4px;background:var(--felt-sage)"></div><div style="width:8px;height:8px;background:var(--felt-sage)"></div><div style="width:16px;height:16px;background:var(--felt-sage)"></div><div style="width:24px;height:24px;background:var(--felt-sage)"></div><div style="width:32px;height:32px;background:var(--felt-sage)"></div><div style="width:48px;height:48px;background:var(--felt-sage)"></div></div></div>
+    <div class="panel"><div class="eyebrow">Corners</div><p class="note" style="margin-top:6px">Pills for anything you press or type into. 14px for cards and tiles. 18px for screens. Nothing sharp.</p><div style="display:flex;gap:10px;margin-top:14px"><div style="width:70px;height:34px;border-radius:999px;border:1px solid var(--felt-sage)"></div><div style="width:52px;height:52px;border-radius:14px;border:1px solid var(--felt-sage)"></div><div style="width:60px;height:52px;border-radius:18px;border:1px solid var(--felt-sage)"></div></div></div>
+    <div class="panel"><div class="eyebrow">Motion</div><p class="note" style="margin-top:6px">Slow and soft: ease-out, nothing bounces. 150ms for presses, 300ms for cards and screens, 600ms when sliders glide after a typed request.</p><div class="motion-demo"><div></div></div></div>
+  </div>
+  <h3>Studio layout</h3>
+  <p class="intro" style="margin-top:0">Shape and trait map side by side on the stage, the metaphor top-left, the why card bottom-left, and a 290px sculpt panel on the right with the sliders, the typed request box, and Keep it / Download at the bottom. On narrow screens, the panel moves under the stage.</p>
+</div></section>
+
+<!-- VOICE -->
+<section id="voice"><div class="wrap">
+  <div class="eyebrow">09 · Voice</div>
+  <h2>How Felt talks</h2>
+  <p class="intro">Like a calm friend who doesn't need you to explain. Short sentences, proper capitals and punctuation, no exclamation marks. Never name the feeling for the user, never give advice.</p>
+  <div class="grid2" style="margin-top:26px">
+    <div class="dd do"><div class="h">Do</div><p>“Where do you feel it?”</p><div class="why">Asks sideways, about the body. No labels.</div></div>
+    <div class="dd dont2"><div class="h">Don't</div><p>“It sounds like you're feeling lonely and rejected.”</p><div class="why">Names the feeling for them.</div></div>
+    <div class="dd do"><div class="h">Do</div><p>“Closed the hollow a little.”</p><div class="why">Says what changed, nothing more.</div></div>
+    <div class="dd dont2"><div class="h">Don't</div><p>“Great job! Try reaching out to her this week!”</p><div class="why">Cheery, and gives advice.</div></div>
+    <div class="dd do"><div class="h">Do</div><p>“It's yours now.”</p><div class="why">Quiet ownership.</div></div>
+    <div class="dd dont2"><div class="h">Don't</div><p>“You've logged 3 days in a row!”</p><div class="why">Streaks and gamification are off-limits.</div></div>
+  </div>
+  <h3>Example story (use this in demos)</h3>
+  <div class="panel"><p class="disp" style="font-size:21px;font-style:italic;line-height:1.4">Maya hasn't really talked to her best friend from high school since they left for different universities. She watches her stories every day: new friends, a new city, inside jokes she isn't part of. Nobody died and nobody fought, so it feels dramatic to call it a loss. When people ask, she says “we just drifted.” She started typing “I miss you” and deleted it.</p></div>
+</div></section>
+
+<!-- A11Y -->
+<section id="a11y"><div class="wrap">
+  <div class="eyebrow">10 · Accessibility</div>
+  <h2>Readable for everyone</h2>
+  <p class="intro">Ratios are calculated live from the hex values. AA for body text is 4.5:1; large text (24px+) and UI parts need 3:1.</p>
+  <table style="margin-top:20px" id="contrast"><tr><th>Pair</th><th>Ratio</th><th>Body text</th><th>Large text / UI</th><th>Use for</th></tr></table>
+  <ul class="note" style="margin:16px 0 0 18px;line-height:1.8">
+    <li>Focus ring: 3px sage glow on every button, slider and input, for keyboard users.</li>
+    <li>Colour is never the only signal: the highlighted slider also has its label change, and the why card names the trait in words.</li>
+    <li>Respect "reduce motion": turn off the slider glide and glow pulse.</li>
+    <li>Sliders keep native keyboard support (arrow keys).</li>
+  </ul>
+</div></section>
+
+<!-- TOKENS -->
+<section id="tokens"><div class="wrap">
+  <div class="eyebrow">11 · For Bob</div>
+  <h2>Design tokens</h2>
+  <p class="intro">This is the file <span class="mono">felt-tokens.css</span>, saved next to this page. It goes into the repo so every screen uses the same values.</p>
+  <pre id="tok">/* Felt brand tokens: Sage &amp; Peach.
+   Hand this file to Bob: import it once (e.g. in index.html) and use the variables everywhere.
+   Fonts: &lt;link href=&quot;https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,400;1,500&amp;family=Alegreya+Sans:wght@400;500;700&amp;display=swap&quot; rel=&quot;stylesheet&quot;&gt; */
+
+:root {
+  /* Colour: surfaces */
+  --felt-night:      #141B1D;  /* page background */
+  --felt-slate:      #1C2528;  /* panels, sidebars */
+  --felt-slate-2:    #232E31;  /* raised cards, inputs */
+  --felt-line:       #2E393C;  /* borders, slider tracks, dividers */
+
+  /* Colour: text */
+  --felt-fog:        #ECEFEA;  /* primary text */
+  --felt-fog-muted:  #A9B3AE;  /* secondary text, values, captions */
+  --felt-fog-faint:  #6F7A76;  /* eyebrows, placeholders, disabled */
+
+  /* Colour: brand */
+  --felt-sage:       #7E9483;  /* calm interface: slider fills, trait-map shape, focus rings */
+  --felt-sage-soft:  rgba(126,148,131,.32);
+  --felt-peach:      #F2B48C;  /* &quot;this came from your words&quot;: primary button, knobs, tapped region */
+  --felt-peach-glow: rgba(242,180,140,.28);
+  --felt-on-peach:   #141B1D;  /* text on peach */
+
+  /* Colour: the shape */
+  --felt-stone-light: #F6DCC8; /* warm highlight */
+  --felt-stone:       #AEB8B2; /* body */
+  --felt-stone-dark:  #5D6A68; /* shadow side, crack */
+
+  /* Colour: support card (crisis) */
+  --felt-support:     #E9DCC9; /* calm, never red */
+
+  /* Type */
+  --felt-font-display: &#x27;Cormorant Garamond&#x27;, Georgia, serif;   /* logo, metaphors, quotes, screen titles */
+  --felt-font-ui:      &#x27;Alegreya Sans&#x27;, &#x27;Segoe UI&#x27;, sans-serif; /* everything else */
+  --felt-text-hero:    64px;  /* logo on welcome */
+  --felt-text-title:   32px;  /* metaphor, screen titles (display, italic) */
+  --felt-text-quote:   20px;  /* why-card quotes (display, italic) */
+  --felt-text-body:    16px;
+  --felt-text-ui:      15px;  /* slider labels, buttons */
+  --felt-text-small:   13px;  /* captions, &quot;From what you wrote&quot; */
+  --felt-text-eyebrow: 11px;  /* uppercase labels, letter-spacing .12em */
+
+  /* Space (4px base) */
+  --felt-space-1: 4px;  --felt-space-2: 8px;  --felt-space-3: 12px;
+  --felt-space-4: 16px; --felt-space-5: 24px; --felt-space-6: 32px; --felt-space-7: 48px;
+
+  /* Shape of things */
+  --felt-radius-pill: 999px;  /* buttons, inputs */
+  --felt-radius-card: 14px;   /* cards, tiles */
+  --felt-radius-screen: 18px;
+
+  /* Depth */
+  --felt-shadow-card: 0 10px 30px rgba(0,0,0,.25);
+  --felt-glow-peach:  0 0 24px var(--felt-peach-glow);
+  --felt-glow-shape:  0 0 60px var(--felt-peach-glow);
+
+  /* Motion */
+  --felt-ease: cubic-bezier(.22,1,.36,1);  /* ease-out, soft landing */
+  --felt-dur-fast: 150ms;   /* hovers, presses */
+  --felt-dur-base: 300ms;   /* cards, screen fades */
+  --felt-dur-slow: 600ms;   /* slider animation after a typed request */
+}
+</pre>
+</div></section>
+
+<footer><div class="wrap">Felt brand kit v1 · Sage &amp; Peach · Cormorant Garamond + Alegreya Sans · December 2026</div></footer>
+
+<script>
+const CORE=[
+ ['Night','#141B1D','Page background. Most of every screen.','#ECEFEA'],
+ ['Slate','#1C2528','Panels, the sculpt sidebar.','#ECEFEA'],
+ ['Sage','#7E9483','Calm interface: slider fills, trait map, focus rings.','#141B1D'],
+ ['Peach','#F2B48C','"From your words": primary button, knobs, tapped region.','#141B1D'],
+];
+const SUP=[
+ ['Fog','#ECEFEA','Primary text.','#141B1D'],
+ ['Fog muted','#A9B3AE','Secondary text, values, captions.','#141B1D'],
+ ['Line','#2E393C','Borders, slider tracks, dividers.','#ECEFEA'],
+ ['River stone','#AEB8B2','The shape\'s body.','#141B1D'],
+ ['Stone light','#F6DCC8','Warm highlight on the shape.','#141B1D'],
+ ['Stone dark','#5D6A68','Shadow side, the crack.','#ECEFEA'],
+ ['Slate raised','#232E31','Cards, inputs, tiles.','#ECEFEA'],
+ ['Support','#E9DCC9','The 988 support card. Calm, never red.','#2A2622'],
+];
+function lum(h){const c=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4));return .2126*c[0]+.7152*c[1]+.0722*c[2]}
+function cr(a,b){const[x,y]=[lum(a),lum(b)].sort((p,q)=>q-p);return(x+.05)/(y+.05)}
+function swatch([n,h,u,ink]){return`<div class="sw"><div class="chip" style="background:${h};color:${ink}">${cr(h,ink).toFixed(1)}:1 with text</div><div class="info"><b>${n}</b><span class="mono">${h}</span><p>${u}</p></div></div>`}
+document.getElementById('core').innerHTML=CORE.map(swatch).join('');
+document.getElementById('support').innerHTML=SUP.map(swatch).join('');
+const PAIRS=[['Fog on Night','#ECEFEA','#141B1D','All text'],['Fog on Slate','#ECEFEA','#1C2528','Panel text'],['Fog muted on Night','#A9B3AE','#141B1D','Captions, values'],['Fog faint on Night','#6F7A76','#141B1D','Eyebrows, placeholders only'],['Peach on Night','#F2B48C','#141B1D','Highlighted labels, trait names'],['Night on Peach','#141B1D','#F2B48C','Primary button text'],['Sage on Night','#7E9483','#141B1D','Fills, icons, focus rings'],['Line on Night','#2E393C','#141B1D','Decorative only (tracks)'],['Ink on Support','#2A2622','#E9DCC9','Support card text']];
+const t=document.getElementById('contrast');
+PAIRS.forEach(([n,f,b,u])=>{const r=cr(f,b);t.insertAdjacentHTML('beforeend',`<tr><td><span style="display:inline-block;padding:2px 10px;border-radius:6px;background:${b};color:${f};margin-right:8px;border:1px solid #2E393C">Aa</span>${n}</td><td class="mono">${r.toFixed(2)}:1</td><td class="${r>=4.5?'pass':'fail'}">${r>=4.5?'Pass':'Fail'}</td><td class="${r>=3?'pass':'fail'}">${r>=3?'Pass':'Fail'}</td><td>${u}</td></tr>`)});
+// radar
+(function(){const TR=[['Spikes',.15],['Weight',.55],['Hollow',.8],['Crack',.35],['Lean',.45],['Roughness',.1]];const cx=100,cy=100,R=68,n=6;const pt=(i,r)=>{const a=-Math.PI/2+i*2*Math.PI/n;return[cx+r*Math.cos(a),cy+r*Math.sin(a)]};let g='';for(const f of[.33,.66,1])g+=`<polygon points="${[...Array(n)].map((_,i)=>pt(i,R*f).join(',')).join(' ')}" fill="none" stroke="#ECEFEA" stroke-opacity=".15"/>`;for(let i=0;i<n;i++){const[x,y]=pt(i,R);g+=`<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#ECEFEA" stroke-opacity=".12"/>`}g+=`<polygon points="${TR.map(([_,v],i)=>pt(i,R*v).join(',')).join(' ')}" fill="#7E9483" fill-opacity=".32" stroke="#7E9483" stroke-width="1.5"/>`;TR.forEach(([nm,v],i)=>{const[x,y]=pt(i,R*v);g+=`<circle cx="${x}" cy="${y}" r="${nm==='Hollow'?4.5:3}" fill="${nm==='Hollow'?'#F2B48C':'#7E9483'}"/>`});TR.forEach(([nm],i)=>{const[x,y]=pt(i,R+18);g+=`<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="middle" font-size="11.5" font-family="Alegreya Sans" fill="${nm==='Hollow'?'#F2B48C':'#ECEFEA'}" fill-opacity=".85">${nm}</text>`});document.getElementById('radar').innerHTML=`<svg viewBox="0 0 200 200" style="width:240px;overflow:visible">${g}</svg>`})();
+</script>
+</body>
+</html>
