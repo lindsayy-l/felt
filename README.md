@@ -6,7 +6,17 @@ Built for the IBM AI Builders Challenge, **Wildcard** track, by Lindsay and Jona
 
 > Felt is a reflection tool, not therapy. If you're in crisis, call or text 988 (Canada and US) any time.
 
-<!-- TODO: add a screenshot or GIF of a finished shape here once the app runs -->
+## Design
+
+The visual design follows the **Sage & Peach** brand — a dusky night palette with one warm light. The brand kit lives at [`docs/brand-kit.html`](docs/brand-kit.html); the design tokens at [`docs/felt-tokens.css`](docs/felt-tokens.css) (copied into [`src/shared/felt-tokens.css`](src/shared/felt-tokens.css) for the app).
+
+**Two colours, two jobs:**
+- **Sage** (#7E9483) is the calm, everyday interface: slider fills, the trait map, focus rings.
+- **Peach** (#F2B48C) only ever means "this came from your words": the one primary button per screen, slider knobs, and the tapped region of the shape.
+
+**Two typefaces:** Cormorant Garamond (display) for the logo, metaphors, screen titles, and quotes. Alegreya Sans (interface) for everything else.
+
+The app is a six-screen single-page flow: Welcome → Choose → Express → Shape → Sculpt → Keep. Each screen fades in and out (300 ms). A thin progress bar (sage = done, peach = current) tracks the journey without counting steps.
 
 ## The problem
 
