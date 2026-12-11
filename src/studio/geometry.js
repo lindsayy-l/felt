@@ -315,7 +315,8 @@ export function buildGeometry(traits, seed) {
         const roughAbs = Math.abs(dRough);
 
         // Lean only applies to the top quarter (origVec.y > 0.5 on unit sphere)
-        const leanAbs = (tv.lean > 0 && origVec.y > 0.5) ? dLean : 0;
+        // Only tag lean region vertices when lean >= 0.3 (task §6)
+        const leanAbs = (tv.lean >= 0.3 && origVec.y > 0.5) ? dLean : 0;
 
         const threshold = 0.02;
         let maxDisp = threshold;

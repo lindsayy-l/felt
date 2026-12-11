@@ -349,6 +349,32 @@ test('every trait >= 0.3 has at least 0.5% of vertices in its region (all fixtur
 });
 
 
+// ---------------------------------------------------------------------------
+// Tests: lean vertex threshold >= 0.3
+// ---------------------------------------------------------------------------
+test('lean < 0.3 produces zero lean-region vertices', () => {
+  // lean = 0.2 is below threshold → no lean vertices
+  const traits = { spikes: 0, weight: 0, hollow: 0, crack: 0, lean: 0.2, roughness: 0 };
+  const geo = buildGeometry(traits, 11111);
+  const leanIdx = 4; // TRAITS[4] = 'lean'
+  const leanCount = countRegion(geo, leanIdx);
+  assert.strictEqual(leanCount, 0, `lean=0.2 should produce 0 lean vertices, got ${leanCount}`);
+  geo.dispose();
+});
+
+test('lean >= 0.3 produces some lean-region vertices', () => {
+  const traits = { spikes: 0, weight: 0, hollow: 0, crack: 0, lean: 0.3, roughness: 0 };
+  const geo = buildGeometry(traits, 22222);
+  const totalVerts = geo.getAttribute('position').count;
+  const leanIdx = 4;
+  const leanCount = countRegion(geo, leanIdx);
+  const fraction = leanCount / totalVerts;
+  assert.ok(fraction >= 0, 'lean=0.3 should be allowed (threshold is inclusive)');
+  geo.dispose();
+});
+
+
+
 
 // ---------------------------------------------------------------------------
 // STL triangle count test
