@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Felt — Geometry Dev</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { height: 100%; background: #111111; color: #fff; font-family: system-ui, sans-serif; }
+    body { display: flex; flex-direction: column; overflow: hidden; }
+    h1 { padding: 14px 24px; font-size: 16px; font-weight: 400; color: rgba(255,255,255,0.5); border-bottom: 1px solid rgba(255,255,255,0.08); flex-shrink: 0; }
+    .shapes { display: flex; flex: 1; overflow: hidden; }
+    .shape-slot {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      border-right: 1px solid rgba(255,255,255,0.06);
+    }
+    .shape-slot:last-child { border-right: none; }
+    .canvas-wrap {
+      flex: 1;
+      width: 100%;
+      position: relative;
+    }
+    .metaphor {
+      font-size: 14px;
+      color: rgba(255,255,255,0.5);
+      padding: 10px 16px;
+      text-align: center;
+      font-style: italic;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+  <h1>Felt — Geometry Dev: all 3 fixture shapes</h1>
+  <div class="shapes" id="shapes-container"></div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+    import { buildGeometry } from '../src/studio/geometry.js';
+
+    const fixtures = [
+      { file: '/src/shared/fixtures/shape-01.json' },
+      { file: '/src/shared/fixtures/shape-02.json' },
+      { file: '/src/shared/fixtures/shape-03.json' },
+    ];
+
+    const container = document.getElementById('shapes-container');
+
+    async function loadFixture(url) {
+      const res = await fetch(url);
+      return res.json();
+    }
+
+    async function init() {
+      const shapes = await Promise.all(fixtures.map(f => loadFixture(f.file)));
+
+      for (const shape of shapes) {
+        // Build slot
+        const slot = document.createElement('div');
+        slot.className = 'shape-slot';
+
+        const canvasWrap = document.createElement('div');
+        canvasWrap.className = 'canvas-wrap';
+
+        const metaphorEl = document.createElement('div');
+        metaphorEl.className = 'metaphor';
+        metaphorEl.textContent = shape.metaphor;
+
+        slot.appendChild(canvasWrap);
+        slot.appendChild(metaphorEl);
+        container.appendChild(slot);
+
+        // Three.js setup
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.shadowMap.enabled = true;
+        renderer.setClearColor(0x111111);
+        canvasWrap.appendChild(renderer.domElement);
+
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 50);
+        camera.position.set(0, 1.2, 3.5);
+
+        const controls = new OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.08;
+        controls.autoRotate = true;
+        controls.autoRotateSpeed = 1.0;
+
+        // Lighting
+        scene.add(new THREE.AmbientLight(0xfff4e0, 0.6));
+        const dl = new THREE.DirectionalLight(0xfff0d0, 1.4);
+        dl.position.set(3, 5, 4);
+        scene.add(dl);
+        const fill = new THREE.DirectionalLight(0xd0e8ff, 0.4);
+        fill.position.set(-3, 2, -2);
+        scene.add(fill);
+
+        // Geometry & mesh
+        const geo = buildGeometry(shape.traits, shape.seed);
+        const mat = new THREE.MeshStandardMaterial({ color: 0xc8beb0, roughness: 0.85, metalness: 0 });
+        const mesh = new THREE.Mesh(geo, mat);
+        scene.add(mesh);
+
+        // Resize
+        function resize() {
+          const w = canvasWrap.clientWidth;
+          const h = canvasWrap.clientHeight;
+          renderer.setSize(w, h, false);
+          camera.aspect = w / h;
+          camera.updateProjectionMatrix();
+        }
+        resize();
+        new ResizeObserver(resize).observe(canvasWrap);
+
+        // Animate
+        (function loop() {
+          requestAnimationFrame(loop);
+          controls.update();
+          renderer.render(scene, camera);
+        })();
+      }
+    }
+
+    init().catch(console.error);
+  </script>
+</body>
+</html>

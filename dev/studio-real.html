@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Felt — Studio Real (mimics index.html)</title>
+  <style>
+    /* Intentionally mimic index.html: body has no height, #app has only min-height */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { background: #111111; }
+    body { background: #111111; }
+    /* NOTE: NO height on body or html — same as the real index.html */
+    #app {
+      min-height: 100dvh;
+      /* NO explicit height: this is the edge case */
+    }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+
+  <script type="module">
+    import { openStudio } from '../src/studio/index.js';
+
+    async function main() {
+      const res = await fetch('/src/shared/fixtures/shape-01.json');
+      const shape = await res.json();
+      const appEl = document.getElementById('app');
+      openStudio(appEl, shape);
+    }
+
+    main().catch(console.error);
+  </script>
+</body>
+</html>

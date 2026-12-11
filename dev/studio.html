@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Felt — Studio Dev</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { height: 100%; background: #111111; }
+    #app { width: 100%; height: 100%; }
+    #nav {
+      position: fixed; top: 0; left: 0; right: 0;
+      background: rgba(10,10,10,0.9); backdrop-filter: blur(8px);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      display: flex; gap: 10px; align-items: center;
+      padding: 8px 16px; z-index: 100; font-family: system-ui, sans-serif;
+    }
+    #nav span { font-size: 12px; color: rgba(255,255,255,0.3); }
+    #nav button {
+      background: none; border: 1px solid rgba(255,255,255,0.2);
+      color: rgba(255,255,255,0.6); border-radius: 5px;
+      padding: 4px 12px; font-size: 12px; cursor: pointer;
+    }
+    #nav button:hover { background: rgba(255,255,255,0.08); }
+    #app-inner { padding-top: 36px; height: 100%; }
+  </style>
+</head>
+<body>
+  <nav id="nav">
+    <span>Dev:</span>
+    <button id="load-01">shape-01</button>
+    <button id="load-02">shape-02</button>
+    <button id="load-03">shape-03</button>
+    <button id="load-collection">Collection</button>
+  </nav>
+  <div id="app">
+    <div id="app-inner"></div>
+  </div>
+
+  <script type="module">
+    import { openStudio, openCollection } from '../src/studio/index.js';
+
+    const appEl = document.getElementById('app-inner');
+    let currentDispose = null;
+
+    const fixtures = {
+      '01': '/src/shared/fixtures/shape-01.json',
+      '02': '/src/shared/fixtures/shape-02.json',
+      '03': '/src/shared/fixtures/shape-03.json',
+    };
+
+    async function loadShape(key) {
+      const res = await fetch(fixtures[key]);
+      return res.json();
+    }
+
+    async function showStudio(key) {
+      if (currentDispose) { currentDispose(); currentDispose = null; }
+      const shape = await loadShape(key);
+      const { dispose } = openStudio(appEl, shape);
+      currentDispose = dispose;
+    }
+
+    function showCollection() {
+      if (currentDispose) { currentDispose(); currentDispose = null; }
+      openCollection(appEl, {
+        onBack: () => showStudio('01'),
+      });
+    }
+
+    document.getElementById('load-01').addEventListener('click', () => showStudio('01'));
+    document.getElementById('load-02').addEventListener('click', () => showStudio('02'));
+    document.getElementById('load-03').addEventListener('click', () => showStudio('03'));
+    document.getElementById('load-collection').addEventListener('click', showCollection);
+
+    // Start with shape-01
+    showStudio('01');
+  </script>
+</body>
+</html>
