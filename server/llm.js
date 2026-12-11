@@ -17,9 +17,10 @@ const apiKey     = process.env.LLM_API_KEY     || '';
 const projectId  = process.env.LLM_PROJECT_ID  || '';
 
 // ── watsonx constants ────────────────────────────────────────────────────────
-const WATSONX_BASE    = 'https://us-south.ml.cloud.ibm.com';
+const WATSONX_BASE    = process.env.WATSONX_URL   || 'https://us-south.ml.cloud.ibm.com';
 const WATSONX_VERSION = '2023-05-29';
-const WATSONX_MODEL   = 'ibm/granite-13b-instruct-v2';
+// granite-13b-instruct-v2 was withdrawn in Oct 2025; Granite 3.3 is current.
+const WATSONX_MODEL   = process.env.WATSONX_MODEL || 'ibm/granite-3-3-8b-instruct';
 const IAM_TOKEN_URL   = 'https://iam.cloud.ibm.com/identity/token';
 
 // ── IAM token cache ──────────────────────────────────────────────────────────
