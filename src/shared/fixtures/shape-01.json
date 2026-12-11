@@ -12,9 +12,9 @@
     "roughness": { "value": 0.1, "source": null, "edits": [] }
   },
   "inputs": [
-    { "id": "in1", "type": "answer", "prompt": "Where do you feel it?", "text": "my chest, like a weight" },
-    { "id": "in2", "type": "text",   "prompt": null,                      "text": "we used to talk every day and now nothing — not even a birthday message" },
-    { "id": "in3", "type": "answer", "prompt": "Heavy or sharp?",         "text": "heavy, but with edges" },
-    { "id": "in4", "type": "pick",   "prompt": null,                      "text": "frayed rope", "tileId": "frayed-rope" }
+    { "id": "in1", "type": "answer", "prompt": "Where do you feel it?", "text": "my chest, like a weight that sits there" },
+    { "id": "in2", "type": "text",   "prompt": null, "text": "we used to talk every day and now nothing — not even a birthday message" },
+    { "id": "in3", "type": "answer", "prompt": "Heavy or sharp?", "text": "heavy, but with edges" },
+    { "id": "in4", "type": "pick",   "prompt": null, "text": "frayed rope", "tileId": "frayed-rope" }
   ]
 }

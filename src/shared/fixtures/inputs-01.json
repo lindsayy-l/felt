@@ -1,7 +1,7 @@
 [
-  { "id": "in1", "type": "answer", "prompt": "Where do you feel it in your body?", "text": "somewhere in my chest, like there's less air" },
-  { "id": "in2", "type": "answer", "prompt": "If it were a sound, what would it be?", "text": "silence after something loud" },
+  { "id": "in1", "type": "answer", "prompt": "Where do you feel it in your body?", "text": "somewhere in my chest, like there's less air than there should be" },
+  { "id": "in2", "type": "answer", "prompt": "If it were a sound, what would it be?", "text": "silence after something loud — like after a door closes" },
   { "id": "in3", "type": "text",   "prompt": null, "text": "We just drifted. Nobody said anything, we just stopped making plans and I kept waiting for her to reach out first and she never did." },
-  { "id": "in4", "type": "answer", "prompt": "Heavy or sharp?", "text": "heavy — not angry, just heavy" },
+  { "id": "in4", "type": "answer", "prompt": "Heavy or sharp?", "text": "heavy — not angry, just heavy, like a stone I keep carrying" },
   { "id": "in5", "type": "pick",   "prompt": null, "text": "wet stone", "tileId": "wet-stone" }
 ]

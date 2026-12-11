@@ -2,7 +2,7 @@
   "id": "f_20261210_ef56",
   "date": "2026-12-10",
   "seed": 33987,
-  "metaphor": "shell with something missing inside",
+  "metaphor": "a hollow spot I can't explain",
   "traits": {
     "spikes":    { "value": 0.1,  "source": null, "edits": [] },
     "weight":    { "value": 0.5,  "source": { "inputId": "in1", "quote": "not light exactly" }, "edits": [] },
@@ -12,9 +12,9 @@
     "roughness": { "value": 0.3,  "source": { "inputId": "in4", "quote": "wet stone" }, "edits": [] }
   },
   "inputs": [
-    { "id": "in1", "type": "answer", "prompt": "Heavy or light?",                           "text": "not light exactly — more like hollow" },
-    { "id": "in2", "type": "voice",  "prompt": null,                                         "text": "it's like a gap where something used to be but I can't point at it" },
-    { "id": "in3", "type": "answer", "prompt": "If it were a posture, what would it be?",   "text": "leaning toward something that isn't there anymore" },
-    { "id": "in4", "type": "pick",   "prompt": null,                                         "text": "wet stone", "tileId": "wet-stone" }
+    { "id": "in1", "type": "answer", "prompt": "Heavy or light?", "text": "not light exactly — more like hollow, like something is missing" },
+    { "id": "in2", "type": "voice",  "prompt": null, "text": "it's like a gap where something used to be but I can't point at it, we haven't had a real conversation since September" },
+    { "id": "in3", "type": "answer", "prompt": "If it were a posture, what would it be?", "text": "leaning toward something that isn't there anymore, checking her stories and then feeling worse" },
+    { "id": "in4", "type": "pick",   "prompt": null, "text": "wet stone", "tileId": "wet-stone" }
   ]
 }
